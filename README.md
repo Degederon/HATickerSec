@@ -8,7 +8,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-18BCF2.svg?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![Version](https://img.shields.io/badge/version-1.0.5-6E56CF.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.6-6E56CF.svg)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/languages-English-2E9E6B.svg)](#languages)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -16,7 +16,7 @@
 
 Beautiful design and ease of use. https://github.com/Degederon/HATickerSec
 
-"Is something happening right now?" HATickerSec answers that at a glance. It brings the latest headlines from the news and security sources you choose and scrolls them in sleek glass ticker bars, docked across the top or bottom of every Home Assistant screen, or in a card on any dashboard. Breaking news turns red and jumps to the front, your own keywords light up in gold, and a pop-up and chime make sure nothing important slips past, even on a wall tablet across the room.
+"Is something happening right now?" HATickerSec answers that at a glance. It brings the latest headlines from the news and security sources you choose and scrolls them in sleek glass ticker bars, docked along the bottom of every Home Assistant screen, and in a card on any dashboard you like. Breaking news turns red and jumps to the front, your own keywords light up in gold, and a pop-up and chime make sure nothing important slips past, even on a wall tablet across the room.
 
 **147 sources built in**, from world news to CISA and FBI cyber alerts, plus any RSS or Atom feed you add.
 
@@ -29,7 +29,7 @@ Beautiful design and ease of use. https://github.com/Degederon/HATickerSec
 3. **Turn it on.** Go to **Settings → Devices & services → + Add integration**, search for **HATickerSec**, pick up to four categories and where the tickers go, then select **Submit**.
 4. **Refresh your browser.** Press **Ctrl + Shift + R** (Mac: **Cmd + Shift + R**). In the companion app, use **Settings → Companion app → Debugging → Reset frontend cache**.
 
-The tickers appear straight away, docked at the bottom (or top) of every screen.
+The tickers appear straight away, docked at the bottom of every screen.
 
 ### Make a dashboard
 
@@ -50,7 +50,7 @@ To add the tickers to an existing dashboard instead, select the **pencil**, then
 1. **Pick your sources.** Open **HATickerSec** in the sidebar. Under **News agencies**, tap any source to add it, drag to change the order, and give each bar its own name and colour.
 2. **Add your keywords.** Under **Alerts**, type the words that matter to you, one per line, such as `Oak Creek`, `Steelers` or `hurrican*`.
 3. **Choose how alerts reach you (optional).** Pick the glass pop-up, a Home Assistant notification, or both, and turn on a chime.
-4. **Place the tickers (optional).** Under **Display**, choose **Top of screen**, **Bottom of screen** or **Dashboard cards only**, and set the bar height, text size and scroll speed.
+4. **Size the tickers (optional).** Under **Display**, set the bar height, text size and scroll speed. The tickers always sit at the bottom of the screen.
 5. **Per device (optional).** Still under **Display**, **This device** switches the docked tickers, pop-ups or chimes off for just the screen you're on.
 
 Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
@@ -82,7 +82,7 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 | Feature | Description |
 |---|---|
 | **Glass ticker bars** | One smooth, seamless bar per source, with its name, a **NEW** tag and the age of every headline. Click a headline to open the story; hover to pause it. |
-| **Docked on every screen** | The tickers sit along the top or bottom of every Home Assistant page, and Home Assistant makes room for them, so they never cover a button or menu. |
+| **Docked on every screen** | The tickers sit along the bottom of every Home Assistant page, and Home Assistant makes room for them, so they never cover a button or menu. |
 | **A card for any dashboard** | Add the tickers to a dashboard, with a title, a maximum height, or just the sources and categories you pick. |
 | **147 sources built in** | U.S., U.K., Europe, Asia and Africa, Cybersecurity, Government Cyber Alerts (CISA, CISA KEV, FBI and IC3, NCSC, Canada, Australia), Technology, Science and Space, Health, Business, Sports, Weather and Disasters, and Gaming. |
 | **Consolidated tickers** | **Cyber Breaking News** and **Breaking Across the U.S.** each watch dozens of sources and show only real incidents, newest first, in one bar. |
@@ -165,8 +165,7 @@ Downloading the integration is not enough; it also has to be added.
 2. Select **+ Add integration** (bottom right).
 3. Search for **HATickerSec** and select it.
 4. **What would you like to follow?** Pick up to four categories, such as **U.S. News**, **World News**, **Cyber Breaking News** or **Weather & Disasters**. Each one comes with its trusted sources.
-5. **Where should the tickers go?** Choose **Bottom of the screen**, **Top of the screen**, or **Only in dashboard cards I add**.
-6. Select **Submit**.
+5. Select **Submit**. The tickers dock at the bottom of every screen.
 
 To confirm it's working, open **HATickerSec** on the **Devices & services** page. You should see a device with a **HATickerSec** switch that's on, and **HATickerSec** appears in the sidebar.
 
@@ -201,13 +200,14 @@ Changes are saved and shown on every screen straight away.
 5. Under **Glow & sound**, turn on **Play a chime**, pick a sound, and set **Quiet hours**.
 6. Select **Simulate a breaking alert** at the top to see it all together.
 
-### Part 6: Place the tickers
+### Part 6: Size the tickers
+
+The tickers always dock at the bottom of the screen, where they never get in the way of Home Assistant's menus.
 
 1. Open **Display** in the HATickerSec panel.
-2. Under **Position**, choose **Top of screen**, **Bottom of screen**, or **Dashboard cards only**.
-3. Set **Tickers may use up to** a share of the screen. When there are more tickers than fit, they get a scrollbar.
-4. Adjust the bar height, text size, scroll speed, background opacity and the age for the **NEW** tag.
-5. Under **This device**, switch off the docked tickers, pop-ups or chimes for just the device you're on, such as your phone.
+2. Set **Tickers may use up to** a share of the screen. When there are more tickers than fit, they get a scrollbar.
+3. Adjust the bar height, text size, scroll speed, background opacity and the age for the **NEW** tag.
+4. Under **This device**, switch off the docked tickers, pop-ups or chimes for just the device you're on, such as your phone.
 
 ### What happens automatically
 
@@ -238,7 +238,7 @@ include:
 Everything else (bar height, text size, speed, colours, labels) is set once in the HATickerSec panel and applies to every card and the docked tickers.
 
 > [!TIP]
-> For a dedicated wall display, set **Position** to **Dashboard cards only** and run the dashboard in kiosk mode, for example with Fully Kiosk Browser.
+> For a dedicated wall display, add the card to the dashboard, then on that tablet turn off **Show docked tickers on this device** under **Display → This device**, and run the dashboard in kiosk mode, for example with Fully Kiosk Browser.
 
 ## News sources
 
@@ -438,7 +438,7 @@ Your browser hasn't loaded the display file. Work through these steps in order a
 
 | Problem | Solution |
 |---|---|
-| No tickers at the top or bottom | Check that the **HATickerSec** switch is on, **Hide docked tickers** is off, **Position** isn't **Dashboard cards only**, and **Show docked tickers on this device** is on under **Display → This device**. |
+| No tickers at the bottom | Check that the **HATickerSec** switch is on, **Hide docked tickers** is off, and **Show docked tickers on this device** is on under **Display → This device**. |
 | A bar says **Couldn't reach …** | That source didn't answer. It keeps its last headlines and tries again at the next update. Some sites block automated requests; select **Test all agencies** to see which sources work from your Home Assistant. |
 | The docked tickers take too much room on a phone | Under **Display → This device**, switch off **Show docked tickers** on the phone, or lower **Tickers may use up to**. |
 | No chime | Turn on **Play a chime** under **Alerts**, check **Quiet hours**, and check **Play chimes on this device**. Browsers only allow sound after the screen has been touched once since the page loaded. |

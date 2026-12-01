@@ -81,15 +81,17 @@ class TickerEngine:
             self._apply_welcome(self.entry.data.get("welcome"))
             await self._store.async_save(self.settings)
         else:
-            if saved.get("display", {}).get("position") not in (None, "top", "bottom", "card"):
-                saved["display"]["position"] = "card"
             self.settings = merge(default_settings(), saved)
+            # Tickers always dock at the bottom; older versions also offered top and cards-only.
+            if self.settings["display"].get("position") != "bottom":
+                self.settings["display"]["position"] = "bottom"
+                await self._store.async_save(self.settings)
         self._seen = dict.fromkeys(await self._seen_store.async_load() or [])
 
     def _apply_welcome(self, choice: dict | None) -> None:
         """Apply the categories picked when HATickerSec was added (up to 4).
 
-        No choice = U.S. News + World News at the bottom.
+        No choice = U.S. News + World News. The tickers always dock at the bottom.
         """
         s = self.settings
         ids = list((choice or {}).get("categories") or ["us", "world"])[:4]
@@ -101,8 +103,7 @@ class TickerEngine:
         for c in cats:   # chosen categories start with their default (expanded, or one bar)
             if c.get("category"):
                 s["display"]["collapsed"].pop(c["category"], None)
-        pos = (choice or {}).get("position")
-        s["display"]["position"] = pos if pos in ("top", "bottom", "card") else "bottom"
+        s["display"]["position"] = "bottom"
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.settings, 1)
@@ -136,6 +137,7 @@ class TickerEngine:
         nxt["updateNotified"] = self.settings["updateNotified"]
         nxt.setdefault("display", {})["collapsed"] = self.settings["display"].get("collapsed", {})
         self.settings = merge(default_settings(), nxt)
+        self.settings["display"]["position"] = "bottom"
         self._save()
         self.updater.schedule()
         self._broadcast_config()

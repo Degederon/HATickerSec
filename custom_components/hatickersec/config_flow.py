@@ -35,7 +35,7 @@ class HATickerSecConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["categories"] = "too_many"
             else:
                 return self.async_create_entry(
-                    title=NAME, data={"welcome": {"categories": cats, "position": user_input["position"]}})
+                    title=NAME, data={"welcome": {"categories": cats}})
 
         names = {p["id"]: p["name"] for p in PRESETS}
         options = [
@@ -45,12 +45,6 @@ class HATickerSecConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema({
             vol.Required("categories", default=(user_input or {}).get("categories", ["us", "world"])):
                 SelectSelector(SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST)),
-            vol.Required("position", default=(user_input or {}).get("position", "bottom")):
-                SelectSelector(SelectSelectorConfig(options=[
-                    SelectOptionDict(value="bottom", label="Bottom of the screen"),
-                    SelectOptionDict(value="top", label="Top of the screen"),
-                    SelectOptionDict(value="card", label="Only in dashboard cards I add"),
-                ], mode=SelectSelectorMode.LIST)),
         })
         return self.async_show_form(
             step_id="user", data_schema=schema, errors=errors,

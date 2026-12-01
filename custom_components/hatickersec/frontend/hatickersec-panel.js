@@ -301,15 +301,6 @@ const BODY = `
           <p>Changes show on the tickers right away.</p>
         </header>
         <div class="glass card grid2">
-          <div class="field">
-            <div class="flabel">Position</div>
-            <div class="seg" id="position">
-              <button data-v="top">Top of screen</button>
-              <button data-v="bottom">Bottom of screen</button>
-              <button data-v="card">Dashboard cards only</button>
-            </div>
-            <div class="muted small" style="margin-top:6px">Top or bottom docks the tickers across every Home Assistant screen. The HATickerSec dashboard card works with any choice — add it from a dashboard with “Add card → HATickerSec”.</div>
-          </div>
           
           <div class="field range"><div class="flabel">Tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height when docked. More tickers than fit get a scrollbar.</div></div>
           <div class="field range"><div class="flabel">Bar height <b id="barHeightV"></b></div><input id="barHeight" type="range" min="24" max="80" step="1"></div>
@@ -799,7 +790,7 @@ function bindCheck(id, get, set) {
 // Monitor, screen share and click-through only apply to tickers docked at the
 // top or bottom of a screen — dim them when the tickers are in a window.
 function dimForWindowMode() {
-  const win = S.display.position === 'card';
+  const win = false;   // always docked at the bottom
   const parts = [$('#maxHeightPct').closest('.field'), $('#clickThrough').closest('label'), $('#alwaysOnTop').closest('label')];
   for (const p of parts) {
     if (!p) continue;
@@ -810,15 +801,6 @@ function dimForWindowMode() {
 }
 
 function initDisplay() {
-  $$('#position button').forEach(b => {
-    b.classList.toggle('on', b.dataset.v === S.display.position);
-    b.addEventListener('click', () => {
-      S.display.position = b.dataset.v;
-      $$('#position button').forEach(x => x.classList.toggle('on', x === b));
-      dimForWindowMode();
-      save();
-    });
-  });
 
   ['barHeight', 'fontSize', 'speed', 'opacity', 'gap', 'newMinutes', 'maxHeightPct'].forEach(id => bindRange(id, 'display'));
   dimForWindowMode();

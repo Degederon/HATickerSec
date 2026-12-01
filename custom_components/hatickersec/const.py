@@ -5,7 +5,7 @@ import copy
 
 DOMAIN = "hatickersec"
 NAME = "HATickerSec"
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 EVENT_ALERT = f"{DOMAIN}_alert"
@@ -23,7 +23,7 @@ DEFAULTS: dict = {
     # User-added feeds: [{ id, name, url, lang, color, region: 'Custom' }]
     "custom": [],
     "display": {
-        "position": "bottom",   # top | bottom (docked over every Home Assistant page) | card (dashboard cards only)
+        "position": "bottom",   # always bottom: docked along the bottom of every Home Assistant page
         "maxHeightPct": 50,     # docked tickers use at most this much of the screen height, then scroll
         "barHeight": 38,
         "gap": 2,

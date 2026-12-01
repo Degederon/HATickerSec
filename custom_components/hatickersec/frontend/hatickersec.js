@@ -7,7 +7,7 @@
 if (window.__hatickersecLoaded) return;
 window.__hatickersecLoaded = true;
 
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const PANEL_PATH = '/hatickersec';
 
 // ── This device ─────────────────────────────────────────────────────
@@ -576,7 +576,6 @@ const dock = {
   visible() {
     const c = client.cfg;
     if (!c || client.failed || !c.active || c.hidden || !deviceGet().dock) return false;
-    if (!['top', 'bottom'].includes(c.display.position)) return false;
     // Not on the login page or the kiosk-less "print" views.
     if (!document.querySelector('home-assistant')) return false;
     return !!(client.news && (client.news.rows || []).length);
@@ -631,12 +630,12 @@ const dock = {
     const h = Math.min(full, cap);
     const s = this.elm.style;
     s.height = `${h}px`;
-    s.top = d.position === 'top' ? '0' : '';
-    s.bottom = d.position === 'bottom' ? '0' : '';
+    s.top = '';
+    s.bottom = '0';   // always docked at the bottom
     // On top of dialogs, or below them.
     s.zIndex = d.alwaysOnTop ? '2147483000' : '6';
     s.pointerEvents = d.clickThrough ? 'none' : '';
-    this.reserve(s.display === 'none' ? 0 : h, d.position);
+    this.reserve(s.display === 'none' ? 0 : h, 'bottom');
   }
 };
 
@@ -656,7 +655,7 @@ const popups = {
   },
   place() {
     if (!this.stack) return;
-    const bottom = client.cfg && client.cfg.display.position === 'bottom' ? dock.height() : 0;
+    const bottom = dock.height();
     this.stack.style.bottom = `${bottom + 8}px`;
   },
   show(d) {

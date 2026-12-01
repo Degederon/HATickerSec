@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.6] - 2026-12-01
+
+### Changed
+
+- **The tickers always dock at the bottom of the screen.** With the tickers at the top, Home Assistant's menus were hard to reach on phones. The **Top of screen** and **Dashboard cards only** choices are gone from setup and from **Display**, and anyone who picked one is moved to the bottom on update. The HATickerSec dashboard card still works as before, and **This device** can still switch the docked tickers off on any single screen.
+
 ## [1.0.5] - 2026-11-18
 
 ### Fixed
@@ -46,7 +52,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Glass ticker bars for Home Assistant: one smooth bar per news source, with its name, a **NEW** tag and the age of every headline. Click a headline to open the story; hover to pause it.
-- Docked tickers along the top or bottom of every Home Assistant screen. Home Assistant makes room for them, so they never cover its toolbars, sidebar or buttons.
+- Docked tickers along the bottom of every Home Assistant screen. Home Assistant makes room for them, so they never cover its toolbars, sidebar or buttons.
 - A dashboard card, `custom:hatickersec-card`, with a title, a maximum height and a choice of sources or categories, and a visual editor.
 - 147 built-in sources in 16 groups, including the consolidated **Cyber Breaking News** and **Breaking Across the U.S.** tickers, plus custom RSS and Atom feeds and the CISA Known Exploited Vulnerabilities catalog.
 - Categories with a title strip and a bar per source; tap the strip to combine them into one bar.

@@ -5,12 +5,9 @@
         "title": "Welcome to HATickerSec",
         "description": "**Breaking News feeds**, right in Home Assistant. HATickerSec brings the latest headlines from trusted news and security sources and scrolls them in sleek, glassy tickers.\n\nChoose up to **4** categories to start with. Each one comes with its trusted sources, ready to go — you can fine-tune everything later in the **HATickerSec** panel in the sidebar ({count} sources to pick from).",
         "data": {
-          "categories": "What would you like to follow?",
-          "position": "Where should the tickers go?"
+          "categories": "What would you like to follow?"
         },
-        "data_description": {
-          "position": "Top or bottom docks the tickers across every Home Assistant screen (each device can switch this off). You can also add the HATickerSec card to any dashboard."
-        }
+        "data_description": {}
       }
     },
     "error": {
