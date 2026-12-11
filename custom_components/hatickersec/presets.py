@@ -1,7 +1,10 @@
-"""Built-in news agencies. Each one is an RSS/Atom feed (or the CISA KEV JSON).
+"""Built-in news agencies (TickerSec 2.8.10). Each one is an RSS/Atom feed (or the CISA KEV JSON).
 
-lang = the language the feed is written in (used for translation).
-fallback = a second address to use when a site blocks Home Assistant (optional).
+lang     = the language the feed is written in (used for translation).
+filter   = only headlines with one of these words pass (combined tickers such as Breaking Across the U.S.).
+exclude  = headlines with one of these words are dropped (status-page maintenance notices).
+alt      = more addresses to try, in order, when the main one fails or is blocked.
+A site's own feed that fails also falls back to Google News headlines from that site.
 CNN no longer updates its own RSS feeds (frozen since 2023), so CNN comes through Google News.
 Add your own from the HATickerSec panel with "Add a custom feed".
 """
@@ -13,6 +16,9 @@ INCIDENT = ["explosion", "explode*", "blast", "fire", "fires", "wildfire", "blaz
 # Words a cyber headline must contain to show in Cyber Breaking News.
 CYBER_BREAKING = ["zero-day", "0-day", "zeroday", "actively exploited", "exploited in the wild", "under attack", "emergency", "emergency directive", "urgent", "critical", "patch now", "breach", "breached", "data breach", "leak*", "ransomware", "cyberattack", "cyber attack", "hack", "hacked", "hackers", "compromise*", "supply chain", "backdoor*", "outage", "down", "disrupt*", "wiper", "botnet", "ddos", "extortion", "stolen", "steal*", "spyware", "exposed", "CVE", "RCE", "remote code execution", "KEV", "known exploited", "warn*", "breaking"]
 
+# Status-page notices that aren't outages.
+NOT_OUTAGE = ["maintenance", "scheduled", "planned"]
+
 PRESETS: list[dict] = [
     # ── United States ───────────────────────────────────────────────
     {"id": "npr", "name": "NPR", "region": "United States", "lang": "en", "color": "#2f80ed", "url": "https://feeds.npr.org/1001/rss.xml"},
@@ -22,7 +28,7 @@ PRESETS: list[dict] = [
     {"id": "abcus", "name": "ABC News", "region": "United States", "lang": "en", "color": "#f5c518", "url": "https://abcnews.go.com/abcnews/topstories"},
     {"id": "fox", "name": "Fox News", "region": "United States", "lang": "en", "color": "#d62d20", "url": "https://moxie.foxnews.com/google-publisher/latest.xml"},
     {"id": "cnn", "name": "CNN", "region": "United States", "lang": "en", "color": "#cc0000", "url": "https://news.google.com/rss/search?q=site%3Acnn.com+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
-    {"id": "pbs", "name": "PBS NewsHour", "region": "United States", "lang": "en", "color": "#5b8def", "url": "https://www.pbs.org/newshour/feeds/rss/headlines", "fallback": "https://news.google.com/rss/search?q=site%3Apbs.org%2Fnewshour+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "pbs", "name": "PBS NewsHour", "region": "United States", "lang": "en", "color": "#5b8def", "url": "https://www.pbs.org/newshour/feeds/rss/headlines", "alt": ["https://news.google.com/rss/search?q=site%3Apbs.org%2Fnewshour+when%3A1d&hl=en-US&gl=US&ceid=US:en"]},
     # ── United Kingdom ──────────────────────────────────────────────
     {"id": "bbc", "name": "BBC News", "region": "United Kingdom", "lang": "en", "color": "#bb1919", "url": "https://feeds.bbci.co.uk/news/rss.xml"},
     {"id": "bbcworld", "name": "BBC World", "region": "United Kingdom", "lang": "en", "color": "#e8473b", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
@@ -98,12 +104,57 @@ PRESETS: list[dict] = [
     {"id": "bbcbiz", "name": "BBC Business", "region": "Business & Markets", "lang": "en", "color": "#27ae60", "url": "https://feeds.bbci.co.uk/news/business/rss.xml"},
     {"id": "cnbc", "name": "CNBC", "region": "Business & Markets", "lang": "en", "color": "#0b6fb8", "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"},
     {"id": "marketwatch", "name": "MarketWatch", "region": "Business & Markets", "lang": "en", "color": "#3cb371", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories"},
-    {"id": "yahoofin", "name": "Yahoo Finance", "region": "Business & Markets", "lang": "en", "color": "#7e1fff", "url": "https://finance.yahoo.com/news/rssindex"},
+    {"id": "yahoofin", "name": "Yahoo Finance", "region": "Business & Markets", "lang": "en", "color": "#7e1fff", "url": "https://news.google.com/rss/search?q=site%3Afinance.yahoo.com+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
     # ── Sports ──────────────────────────────────────────────────────
     {"id": "espn", "name": "ESPN", "region": "Sports", "lang": "en", "color": "#e8352e", "url": "https://www.espn.com/espn/rss/news"},
     {"id": "bbcsport", "name": "BBC Sport", "region": "Sports", "lang": "en", "color": "#ffd230", "url": "https://feeds.bbci.co.uk/sport/rss.xml"},
     {"id": "cbssports", "name": "CBS Sports", "region": "Sports", "lang": "en", "color": "#1e5bc6", "url": "https://www.cbssports.com/rss/headlines/"},
     {"id": "yahoosports", "name": "Yahoo Sports", "region": "Sports", "lang": "en", "color": "#6001d2", "url": "https://sports.yahoo.com/rss/"},
+    # ── Power Related News ──────────────────────────────────────────
+    {"id": "po-news", "name": "Google News: Power outages", "region": "Power Related News", "lang": "en", "color": "#facc15", "url": "https://news.google.com/rss/search?q=intitle%3A%28%22without+power%22+OR+%22power+outage%22+OR+%22power+outages%22+OR+blackout+OR+%22power+restored%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "po-texas", "name": "Google News: Texas grid & utilities", "region": "Power Related News", "lang": "en", "color": "#bf0a30", "url": "https://news.google.com/rss/search?q=%28intitle%3AERCOT+OR+intitle%3ACenterPoint+OR+intitle%3AOncor+OR+intitle%3AEntergy+OR+intitle%3A%22Texas+power+grid%22%29+%28outage+OR+outages+OR+%22without+power%22+OR+%22power+outage%22+OR+blackout+OR+%22lost+power%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "po-utils", "name": "Google News: Major U.S. utilities", "region": "Power Related News", "lang": "en", "color": "#0ea5e9", "url": "https://news.google.com/rss/search?q=%28intitle%3A%22Duke+Energy%22+OR+intitle%3A%22FPL%22+OR+intitle%3A%22Georgia+Power%22+OR+intitle%3A%22Dominion+Energy%22+OR+intitle%3A%22PG%26E%22+OR+intitle%3A%22Southern+California+Edison%22+OR+intitle%3A%22Con+Edison%22+OR+intitle%3A%22ConEd%22+OR+intitle%3A%22PSE%26G%22+OR+intitle%3A%22ComEd%22+OR+intitle%3A%22Xcel+Energy%22+OR+intitle%3A%22DTE%22+OR+intitle%3A%22Consumers+Energy%22+OR+intitle%3A%22AEP%22+OR+intitle%3A%22Pepco%22+OR+intitle%3A%22BGE%22%29+%28outage+OR+outages+OR+%22without+power%22+OR+%22power+outage%22+OR+blackout+OR+%22lost+power%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "po-local", "name": "Google News: Local outage & restoration", "region": "Power Related News", "lang": "en", "color": "#f97316", "url": "https://news.google.com/rss/search?q=intitle%3A%28%22outage+map%22+OR+%22restoring+power%22+OR+%22power+restored%22+OR+%22restore+power%22+OR+%22crews+working%22+OR+%22customers+without%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "po-counts", "name": "Google News: Outage counts (PowerOutage.us)", "region": "Power Related News", "lang": "en", "color": "#eab308", "url": "https://news.google.com/rss/search?q=%22PowerOutage.us%22+OR+%22poweroutage.us%22+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    # ── Internet & Telecom News ─────────────────────────────────────
+    {"id": "nt-isp", "name": "Google News: ISP & carrier outages", "region": "Internet & Telecom News", "lang": "en", "color": "#a855f7", "url": "https://news.google.com/rss/search?q=%28intitle%3A%22Xfinity%22+OR+intitle%3A%22Comcast%22+OR+intitle%3A%22Spectrum%22+OR+intitle%3A%22AT%26T%22+OR+intitle%3A%22Verizon%22+OR+intitle%3A%22T-Mobile%22+OR+intitle%3A%22Cox%22+OR+intitle%3A%22Optimum%22+OR+intitle%3A%22Frontier%22+OR+intitle%3A%22CenturyLink%22+OR+intitle%3A%22Lumen%22+OR+intitle%3A%22Starlink%22+OR+intitle%3A%22Google+Fiber%22%29+%28outage+OR+outages+OR+down+OR+%22not+working%22+OR+%22no+service%22+OR+disruption%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "nt-911", "name": "Google News: 911, phone & internet outages", "region": "Internet & Telecom News", "lang": "en", "color": "#ef4444", "url": "https://news.google.com/rss/search?q=intitle%3A%28%22911+outage%22+OR+%22internet+outage%22+OR+%22phone+outage%22+OR+%22cell+outage%22+OR+%22cellular+outage%22+OR+%22network+outage%22+OR+%22fiber+cut%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "nt-dd", "name": "Google News: Downdetector user reports", "region": "Internet & Telecom News", "lang": "en", "color": "#f43f5e", "url": "https://news.google.com/rss/search?q=Downdetector+%28outage+OR+down+OR+%22not+working%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    # ── Service Outages ─────────────────────────────────────────────
+    {"id": "so-aws", "name": "AWS", "region": "Service Outages", "lang": "en", "color": "#ff9900", "url": "https://status.aws.amazon.com/rss/all.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-azure", "name": "Microsoft Azure", "region": "Service Outages", "lang": "en", "color": "#0078d4", "url": "https://rssfeed.azure.status.microsoft/en-us/status/feed/", "exclude": NOT_OUTAGE},
+    {"id": "so-m365", "name": "Microsoft 365", "region": "Service Outages", "lang": "en", "color": "#d83b01", "url": "https://status.cloud.microsoft/api/feed/mac", "exclude": NOT_OUTAGE},
+    {"id": "so-gcp", "name": "Google Cloud", "region": "Service Outages", "lang": "en", "color": "#4285f4", "url": "https://status.cloud.google.com/en/feed.atom", "exclude": NOT_OUTAGE},
+    {"id": "so-cloudflare", "name": "Cloudflare", "region": "Service Outages", "lang": "en", "color": "#f38020", "url": "https://www.cloudflarestatus.com/history.atom", "exclude": NOT_OUTAGE},
+    {"id": "so-github", "name": "GitHub", "region": "Service Outages", "lang": "en", "color": "#8b949e", "url": "https://www.githubstatus.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-slack", "name": "Slack", "region": "Service Outages", "lang": "en", "color": "#4a154b", "url": "https://status.slack.com/feed/rss", "exclude": NOT_OUTAGE},
+    {"id": "so-zoom", "name": "Zoom", "region": "Service Outages", "lang": "en", "color": "#2d8cff", "url": "https://status.zoom.us/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-webex", "name": "Webex", "region": "Service Outages", "lang": "en", "color": "#00bceb", "url": "https://status.webex.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-openai", "name": "OpenAI", "region": "Service Outages", "lang": "en", "color": "#10a37f", "url": "https://status.openai.com/feed.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-discord", "name": "Discord", "region": "Service Outages", "lang": "en", "color": "#5865f2", "url": "https://discordstatus.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-news", "name": "Google News: Outages", "region": "Service Outages", "lang": "en", "color": "#f59e0b", "url": "https://news.google.com/rss/search?q=intitle%3A%28outage+OR+outages+OR+%22is+down%22+OR+%22went+down%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    # ── Vendor Security Advisories ──────────────────────────────────
+    {"id": "va-msrc", "name": "Microsoft (MSRC)", "region": "Vendor Security Advisories", "lang": "en", "color": "#0078d4", "url": "https://api.msrc.microsoft.com/update-guide/rss"},
+    {"id": "va-cisco", "name": "Cisco PSIRT", "region": "Vendor Security Advisories", "lang": "en", "color": "#049fd9", "url": "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", "alt": ["https://tools.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml", "https://sec.cloudapps.cisco.com/security/center/psirtrss10/CiscoSecurityAdvisory.xml", "https://news.google.com/rss/search?q=Cisco+intitle%3A(vulnerability+OR+vulnerabilities+OR+advisory+OR+patches)+when%3A2d&hl=en-US&gl=US&ceid=US:en"]},
+    {"id": "va-fortinet", "name": "Fortinet PSIRT", "region": "Vendor Security Advisories", "lang": "en", "color": "#ee3124", "url": "https://filestore.fortinet.com/fortiguard/rss/ir.xml"},
+    {"id": "va-paloalto", "name": "Palo Alto Networks", "region": "Vendor Security Advisories", "lang": "en", "color": "#fa582d", "url": "https://security.paloaltonetworks.com/rss.xml"},
+    {"id": "va-chrome", "name": "Chrome Releases", "region": "Vendor Security Advisories", "lang": "en", "color": "#34a853", "url": "https://chromereleases.googleblog.com/feeds/posts/default"},
+    {"id": "va-zdi", "name": "Zero Day Initiative", "region": "Vendor Security Advisories", "lang": "en", "color": "#a855f7", "url": "https://www.zerodayinitiative.com/rss/published/"},
+    {"id": "va-msisac", "name": "MS-ISAC (CIS) Advisories", "region": "Vendor Security Advisories", "lang": "en", "color": "#2563eb", "url": "https://www.cisecurity.org/feed/advisories"},
+    {"id": "va-certeu", "name": "CERT-EU Advisories", "region": "Vendor Security Advisories", "lang": "en", "color": "#1d4ed8", "url": "https://cert.europa.eu/publications/security-advisories-rss"},
+    # ── Threat Intelligence ─────────────────────────────────────────
+    {"id": "ti-talos", "name": "Cisco Talos", "region": "Threat Intelligence", "lang": "en", "color": "#049fd9", "url": "https://blog.talosintelligence.com/rss/"},
+    {"id": "ti-unit42", "name": "Unit 42", "region": "Threat Intelligence", "lang": "en", "color": "#fa582d", "url": "https://unit42.paloaltonetworks.com/feed/"},
+    {"id": "ti-gti", "name": "Google Threat Intelligence", "region": "Threat Intelligence", "lang": "en", "color": "#4285f4", "url": "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/"},
+    {"id": "ti-cpr", "name": "Check Point Research", "region": "Threat Intelligence", "lang": "en", "color": "#e6007e", "url": "https://research.checkpoint.com/feed/"},
+    {"id": "ti-s1", "name": "SentinelLabs", "region": "Threat Intelligence", "lang": "en", "color": "#6b21a8", "url": "https://www.sentinelone.com/labs/feed/"},
+    {"id": "ti-securelist", "name": "Securelist (Kaspersky)", "region": "Threat Intelligence", "lang": "en", "color": "#00a88e", "url": "https://securelist.com/feed/"},
+    {"id": "ti-dfir", "name": "The DFIR Report", "region": "Threat Intelligence", "lang": "en", "color": "#ef4444", "url": "https://thedfirreport.com/feed/"},
+    # ── Data Breaches ───────────────────────────────────────────────
+    {"id": "db-hibp", "name": "Have I Been Pwned", "region": "Data Breaches", "lang": "en", "color": "#2a6379", "url": "https://feeds.feedburner.com/HaveIBeenPwnedLatestBreaches"},
+    {"id": "db-databreaches", "name": "DataBreaches.net", "region": "Data Breaches", "lang": "en", "color": "#b91c1c", "url": "https://databreaches.net/feed/"},
+    {"id": "db-ransomlive", "name": "Ransomware.live", "region": "Data Breaches", "lang": "en", "color": "#dc2626", "url": "https://www.ransomware.live/rss.xml"},
+    {"id": "db-news", "name": "Google News: Data breaches", "region": "Data Breaches", "lang": "en", "color": "#f97316", "url": "https://news.google.com/rss/search?q=intitle%3A%28%22data+breach%22+OR+%22data+leak%22+OR+breached+OR+%22exposed+data%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
     # ── Cyber Breaking News ─────────────────────────────────────────
     {"id": "cb-zeroday", "name": "Google News: Zero-days", "region": "Cyber Breaking News", "lang": "en", "color": "#22d3ee", "url": "https://news.google.com/rss/search?q=intitle%3A%28%22zero-day%22+OR+%220-day%22+OR+%22actively+exploited%22+OR+%22exploited+in+the+wild%22+OR+%22emergency+patch%22%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
     {"id": "cb-ransom", "name": "Google News: Ransomware", "region": "Cyber Breaking News", "lang": "en", "color": "#22d3ee", "url": "https://news.google.com/rss/search?q=intitle%3A%28ransomware%29+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
@@ -177,5 +228,77 @@ PRESETS: list[dict] = [
     {"id": "ign", "name": "IGN", "region": "Gaming", "lang": "en", "color": "#bf1313", "url": "https://feeds.ign.com/ign/all"},
     {"id": "polygon", "name": "Polygon", "region": "Gaming", "lang": "en", "color": "#ff0a7a", "url": "https://www.polygon.com/rss/index.xml"},
     {"id": "rps", "name": "Rock Paper Shotgun", "region": "Gaming", "lang": "en", "color": "#e2231a", "url": "https://www.rockpapershotgun.com/feed"},
+    # ── United States ───────────────────────────────────────────────
+    {"id": "us-apnews", "name": "AP News", "region": "United States", "lang": "en", "color": "#e2231a", "url": "https://news.google.com/rss/search?q=site%3Aapnews.com+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "us-reuters", "name": "Reuters", "region": "United States", "lang": "en", "color": "#ff8000", "url": "https://news.google.com/rss/search?q=site%3Areuters.com+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "us-usatoday", "name": "USA Today", "region": "United States", "lang": "en", "color": "#009bff", "url": "https://news.google.com/rss/search?q=site%3Ausatoday.com+when%3A1d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "us-nbcnews", "name": "NBC News", "region": "United States", "lang": "en", "color": "#6460aa", "url": "https://feeds.nbcnews.com/nbcnews/public/news"},
+    {"id": "us-axios", "name": "Axios", "region": "United States", "lang": "en", "color": "#2f6bff", "url": "https://api.axios.com/feed/"},
+    {"id": "us-politico", "name": "Politico", "region": "United States", "lang": "en", "color": "#d4232f", "url": "https://rss.politico.com/politics-news.xml"},
+    {"id": "us-thehill", "name": "The Hill", "region": "United States", "lang": "en", "color": "#1f4e79", "url": "https://thehill.com/news/feed/"},
+    # ── Health ──────────────────────────────────────────────────────
+    {"id": "h-cdcnewsroom", "name": "CDC Newsroom", "region": "Health", "lang": "en", "color": "#005eaa", "url": "https://tools.cdc.gov/api/v2/resources/media/132608.rss"},
+    {"id": "h-fdanewsreleases", "name": "FDA News Releases", "region": "Health", "lang": "en", "color": "#007cba", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml"},
+    {"id": "h-statnews", "name": "STAT News", "region": "Health", "lang": "en", "color": "#e3007a", "url": "https://www.statnews.com/feed/"},
+    {"id": "h-medicalxpress", "name": "Medical Xpress", "region": "Health", "lang": "en", "color": "#2e8b57", "url": "https://medicalxpress.com/rss-feed/"},
+    # ── Science & Space ─────────────────────────────────────────────
+    {"id": "sci-noaanews", "name": "NOAA News", "region": "Science & Space", "lang": "en", "color": "#0a4595", "url": "https://www.noaa.gov/rss.xml"},
+    {"id": "sci-physorg", "name": "Phys.org", "region": "Science & Space", "lang": "en", "color": "#1f6fb2", "url": "https://phys.org/rss-feed/"},
+    {"id": "sci-newscientist", "name": "New Scientist", "region": "Science & Space", "lang": "en", "color": "#d4002a", "url": "https://www.newscientist.com/feed/home/"},
+    {"id": "sci-naturenews", "name": "Nature News", "region": "Science & Space", "lang": "en", "color": "#c0392b", "url": "https://www.nature.com/nature.rss"},
+    # ── Gaming ──────────────────────────────────────────────────────
+    {"id": "g-eurogamer", "name": "Eurogamer", "region": "Gaming", "lang": "en", "color": "#e2001a", "url": "https://www.eurogamer.net/feed"},
+    {"id": "g-kotaku", "name": "Kotaku", "region": "Gaming", "lang": "en", "color": "#f5a623", "url": "https://kotaku.com/rss"},
+    {"id": "g-gamesradar", "name": "GamesRadar+", "region": "Gaming", "lang": "en", "color": "#d72f2f", "url": "https://www.gamesradar.com/rss/"},
+    {"id": "g-steamnews", "name": "Steam News", "region": "Gaming", "lang": "en", "color": "#66c0f4", "url": "https://store.steampowered.com/feeds/news.xml"},
+    # ── Sports ──────────────────────────────────────────────────────
+    {"id": "sp-nfl", "name": "NFL (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#013369", "url": "https://sports.yahoo.com/nfl/rss/"},
+    {"id": "sp-nba", "name": "NBA (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#c9082a", "url": "https://sports.yahoo.com/nba/rss/"},
+    {"id": "sp-mlb", "name": "MLB (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#041e42", "url": "https://sports.yahoo.com/mlb/rss/"},
+    {"id": "sp-nhl", "name": "NHL (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#a2aaad", "url": "https://sports.yahoo.com/nhl/rss/"},
+    {"id": "sp-collegefootball", "name": "College Football (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#8b4513", "url": "https://sports.yahoo.com/college-football/rss/"},
+    {"id": "sp-collegebasketball", "name": "College Basketball (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#ff6a13", "url": "https://sports.yahoo.com/college-basketball/rss/"},
+    {"id": "sp-soccer", "name": "Soccer (Yahoo Sports)", "region": "Sports", "lang": "en", "color": "#2e7d32", "url": "https://sports.yahoo.com/soccer/rss/"},
+    # ── Threat Intelligence ─────────────────────────────────────────
+    {"id": "ti-microsoftthreati", "name": "Microsoft Threat Intelligence", "region": "Threat Intelligence", "lang": "en", "color": "#0078d4", "url": "https://www.microsoft.com/en-us/security/blog/topic/threat-intelligence/feed/"},
+    {"id": "ti-esetwelivesecuri", "name": "ESET WeLiveSecurity", "region": "Threat Intelligence", "lang": "en", "color": "#00a19a", "url": "https://www.welivesecurity.com/en/rss/feed/"},
+    {"id": "ti-rapid7", "name": "Rapid7", "region": "Threat Intelligence", "lang": "en", "color": "#e95f20", "url": "https://blog.rapid7.com/rss/"},
+    {"id": "ti-proofpointthreat", "name": "Proofpoint Threat Insight", "region": "Threat Intelligence", "lang": "en", "color": "#3e7cb1", "url": "https://www.proofpoint.com/us/rss.xml"},
+    {"id": "ti-exploitdb", "name": "Exploit-DB", "region": "Threat Intelligence", "lang": "en", "color": "#ec6e1d", "url": "https://www.exploit-db.com/rss.xml"},
+    {"id": "ti-googleprojectzer", "name": "Google Project Zero", "region": "Threat Intelligence", "lang": "en", "color": "#4285f4", "url": "https://googleprojectzero.blogspot.com/feeds/posts/default"},
+    # ── Cybersecurity ───────────────────────────────────────────────
+    {"id": "cy-scams", "name": "Google News: Scam alerts", "region": "Cybersecurity", "lang": "en", "color": "#f97316", "url": "https://news.google.com/rss/search?q=intitle%3A%28scam+OR+scams+OR+fraud%29+%28warning+OR+alert+OR+police+OR+FBI+OR+FTC%29+when%3A2d&hl=en-US&gl=US&ceid=US:en"},
+    # ── Vendor Security Advisories ──────────────────────────────────
+    {"id": "va-ivanti", "name": "Ivanti", "region": "Vendor Security Advisories", "lang": "en", "color": "#e3001b", "url": "https://www.ivanti.com/blog/topics/security-advisory/rss"},
+    {"id": "va-sonicwall", "name": "SonicWall (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#ff6600", "url": "https://news.google.com/rss/search?q=intitle%3ASonicWall+%28vulnerability+OR+vulnerabilities+OR+patch+OR+exploited+OR+advisory+OR+firewall+OR+breach%29+when%3A30d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-citrix", "name": "Citrix (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#452170", "url": "https://news.google.com/rss/search?q=intitle%3ACitrix+%28vulnerability+OR+vulnerabilities+OR+patch+OR+exploited+OR+NetScaler%29+when%3A7d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-vmwarebroa", "name": "VMware (Broadcom) (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#607078", "url": "https://news.google.com/rss/search?q=intitle%3AVMware+%28vulnerability+OR+vulnerabilities+OR+patch+OR+exploited+OR+advisory%29+when%3A7d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-juniper", "name": "Juniper (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#84b135", "url": "https://news.google.com/rss/search?q=intitle%3AJuniper+%28vulnerability+OR+vulnerabilities+OR+patch+OR+exploited+OR+advisory%29+when%3A7d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-atlassian", "name": "Atlassian (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#0052cc", "url": "https://news.google.com/rss/search?q=intitle%3A%28Atlassian+OR+Confluence+OR+Jira+OR+Bitbucket%29+intitle%3A%28vulnerability+OR+vulnerabilities+OR+flaw+OR+patch+OR+exploited+OR+CVE%29+when%3A30d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-sap", "name": "SAP (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#0a6ed1", "url": "https://news.google.com/rss/search?q=intitle%3ASAP+%28vulnerability+OR+vulnerabilities+OR+patch+OR+exploited+OR+%22security+notes%22%29+when%3A7d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "va-adobe", "name": "Adobe (news)", "region": "Vendor Security Advisories", "lang": "en", "color": "#fa0f00", "url": "https://news.google.com/rss/search?q=intitle%3AAdobe+intitle%3A%28vulnerability+OR+vulnerabilities+OR+flaw+OR+flaws+OR+patch+OR+patches+OR+exploited+OR+CVE+OR+%22security+update%22%29+when%3A30d&hl=en-US&gl=US&ceid=US:en"},
+    # ── Service Outages ─────────────────────────────────────────────
+    {"id": "so-dropbox", "name": "Dropbox", "region": "Service Outages", "lang": "en", "color": "#0061ff", "url": "https://status.dropbox.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-box", "name": "Box", "region": "Service Outages", "lang": "en", "color": "#0061d5", "url": "https://status.box.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-datadog", "name": "Datadog", "region": "Service Outages", "lang": "en", "color": "#632ca6", "url": "https://status.datadoghq.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-twilio", "name": "Twilio", "region": "Service Outages", "lang": "en", "color": "#f22f46", "url": "https://status.twilio.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-stripe", "name": "Stripe", "region": "Service Outages", "lang": "en", "color": "#635bff", "url": "https://www.stripestatus.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-paypal", "name": "PayPal", "region": "Service Outages", "lang": "en", "color": "#003087", "url": "https://www.paypal-status.com/feed/rss", "exclude": NOT_OUTAGE},
+    {"id": "so-epicgames", "name": "Epic Games", "region": "Service Outages", "lang": "en", "color": "#9b9b9b", "url": "https://status.epicgames.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-reddit", "name": "Reddit", "region": "Service Outages", "lang": "en", "color": "#ff4500", "url": "https://www.redditstatus.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-notion", "name": "Notion", "region": "Service Outages", "lang": "en", "color": "#9b9b9b", "url": "https://www.notion-status.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-digitalocean", "name": "DigitalOcean", "region": "Service Outages", "lang": "en", "color": "#0080ff", "url": "https://status.digitalocean.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-vercel", "name": "Vercel", "region": "Service Outages", "lang": "en", "color": "#9b9b9b", "url": "https://www.vercel-status.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-twitch", "name": "Twitch", "region": "Service Outages", "lang": "en", "color": "#9146ff", "url": "https://status.twitch.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-akamailinode", "name": "Akamai (Linode)", "region": "Service Outages", "lang": "en", "color": "#0096d6", "url": "https://status.linode.com/history.rss", "exclude": NOT_OUTAGE},
+    {"id": "so-atlassianjir", "name": "Atlassian (Jira & Confluence)", "region": "Service Outages", "lang": "en", "color": "#0052cc", "url": "https://jira-software.status.atlassian.com/history.rss", "exclude": NOT_OUTAGE},
+    # ── Recalls & Safety ────────────────────────────────────────────
+    {"id": "rc-cpscrecalls", "name": "CPSC Recalls", "region": "Recalls & Safety", "lang": "en", "color": "#d32f2f", "url": "https://www.cpsc.gov/Newsroom/CPSC-RSS-Feed/Recalls-RSS"},
+    {"id": "rc-fdarecalls", "name": "FDA Recalls", "region": "Recalls & Safety", "lang": "en", "color": "#007cba", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml"},
+    {"id": "rc-fdamedwatchsaf", "name": "FDA MedWatch Safety Alerts", "region": "Recalls & Safety", "lang": "en", "color": "#00897b", "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml"},
+    {"id": "rc-usdafsisrecall", "name": "USDA Meat & Poultry Recalls", "region": "Recalls & Safety", "lang": "en", "color": "#2e7d32", "url": "https://news.google.com/rss/search?q=intitle%3Arecall+%28USDA+OR+FSIS%29+%28meat+OR+poultry+OR+egg+OR+beef+OR+chicken+OR+pork%29+when%3A7d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "rc-nhtsavehiclere", "name": "NHTSA Vehicle Recalls", "region": "Recalls & Safety", "lang": "en", "color": "#1565c0", "url": "https://news.google.com/rss/search?q=intitle%3Arecall+%28NHTSA+OR+vehicles+OR+cars+OR+trucks%29+when%3A3d&hl=en-US&gl=US&ceid=US:en"},
+    {"id": "rc-googlenewsreca", "name": "Google News: Recalls", "region": "Recalls & Safety", "lang": "en", "color": "#6d4c41", "url": "https://news.google.com/rss/search?q=intitle%3Arecall+%28recalled+OR+recalls%29+%28FDA+OR+CPSC+OR+USDA+OR+NHTSA%29+when%3A2d&hl=en-US&gl=US&ceid=US:en"},
+    # ── From the developer ──────────────────────────────────────────
+    {"id": "epomd", "name": "New from EPOMD Training Labs", "region": "From the developer", "lang": "en", "color": "#ff0033", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcN5w-AMmwjscSfKBpDdouA"},
 ]
-

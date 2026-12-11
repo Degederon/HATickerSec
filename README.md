@@ -8,7 +8,7 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-18BCF2.svg?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![Version](https://img.shields.io/badge/version-1.0.6-6E56CF.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-6E56CF.svg)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/languages-English-2E9E6B.svg)](#languages)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -18,7 +18,7 @@ Beautiful design and ease of use. https://github.com/Degederon/HATickerSec
 
 "Is something happening right now?" HATickerSec answers that at a glance. It brings the latest headlines from the news and security sources you choose and scrolls them in sleek glass ticker bars, docked along the bottom of every Home Assistant screen, and in a card on any dashboard you like. Breaking news turns red and jumps to the front, your own keywords light up in gold, and a pop-up and chime make sure nothing important slips past, even on a wall tablet across the room.
 
-**147 sources built in**, from world news to CISA and FBI cyber alerts, plus any RSS or Atom feed you add.
+**248 sources built in**, from world news to CISA and FBI cyber alerts, plus **164 international sources**, **about 400 local TV stations**, **National Weather Service alerts for every state**, industry tickers and a company watchlist, and any RSS or Atom feed you add.
 
 ## Quick start
 
@@ -84,17 +84,23 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 | **Glass ticker bars** | One smooth, seamless bar per source, with its name, a **NEW** tag and the age of every headline. Click a headline to open the story; hover to pause it. |
 | **Docked on every screen** | The tickers sit along the bottom of every Home Assistant page, and Home Assistant makes room for them, so they never cover a button or menu. |
 | **A card for any dashboard** | Add the tickers to a dashboard, with a title, a maximum height, or just the sources and categories you pick. |
-| **147 sources built in** | U.S., U.K., Europe, Asia and Africa, Cybersecurity, Government Cyber Alerts (CISA, CISA KEV, FBI and IC3, NCSC, Canada, Australia), Technology, Science and Space, Health, Business, Sports, Weather and Disasters, and Gaming. |
-| **Consolidated tickers** | **Cyber Breaking News** and **Breaking Across the U.S.** each watch dozens of sources and show only real incidents, newest first, in one bar. |
+| **248 sources built in** | U.S., U.K., Europe, Asia and Africa, Cybersecurity, Government Cyber Alerts (CISA, CISA KEV, FBI and IC3, NCSC, Canada, Australia), Threat Intelligence, Data Breaches, Vendor Security Advisories, Service Outages, Power and Telecom news, Recalls and Safety, Technology, Science and Space, Health, Business, Sports, Weather and Disasters, and Gaming. |
+| **Consolidated tickers** | **Cyber Breaking News**, **Breaking Across the U.S.**, **Service Outages**, **Vendor Security Advisories**, **Power Related News**, **Internet & Telecom News** and **Recalls & Safety** each watch many sources in one bar, newest first. |
+| **Weather alerts** | Official National Weather Service alerts for the states you pick (all 50, DC, Puerto Rico and the territories) in one ⚠️ Weather Alerts ticker. **Warnings only** leaves out watches and advisories. |
+| **Local TV** | About 400 local TV news stations. Pick a whole state, a TV market or single stations; one 📺 Local TV ticker or one per state, an optional **Breaking only** filter, and 📌 to give a station its own ticker. |
+| **International** | 164 sources from 15 world regions, plus a 🌐 **World Breaking** ticker of incidents anywhere in the world. |
+| **Industries & Watchlist** | Cyber incidents by industry (finance, healthcare, retail and more), and a watchlist of companies: any headline that mentions one gets a cyan highlight, a 👁 tag and an optional pop-up. |
+| **Always up to date** | The Local TV, Industries and International lists refresh themselves between versions. A source whose own feed fails falls back to its Google News headlines. |
 | **Categories** | Topic groups get a title strip and a bar per source. Tap the strip to combine them into one bar, and tap again to split them. |
 | **Breaking news stands out** | Headlines that start with BREAKING, LIVE, URGENT, JUST IN and more turn red, get a **BREAKING** tag and jump to the front. |
 | **Your keywords in gold** | Whole words, any capitalization. End a word with `*` to catch variations: `hurrican*` matches hurricane and hurricanes. |
 | **Pop-ups and chimes** | A glass pop-up slides in on every open screen. Five chime sounds, each with a calmer and a more urgent version, with volume and quiet hours. |
 | **Home Assistant notifications** | Alerts can also land in Home Assistant's notification list and on your phone, or go to any notify service. |
 | **Translation** | Headlines from sources in other languages are translated (Google, MyMemory, LibreTranslate or DeepL). Hover to see the original. |
-| **Custom feeds** | Paste any RSS or Atom address. **Test feed** checks it first, and **Test all agencies** outlines every source green or red. |
-| **Preview everything** | Try a NEW, keyword or breaking headline, a glow, a pop-up, a chime or a full breaking alert before it happens for real. |
-| **One-click updates** | **Check for updates** in the panel installs the newest GitHub release, no setup needed. The Marketplace and HACS offer it too. |
+| **Custom feeds** | Paste any RSS or Atom address. **Test feed** checks it first. Every page has **Test selected**, **Test all** and **Save results…** (a CSV file). |
+| **Status page** | Feed health at a glance: what's working, what isn't and why, headline counts and quick actions. |
+| **Preview everything** | Live previews on Display and Alerts. Try a NEW, keyword or breaking headline, a glow, a pop-up, a chime or a full breaking alert before it happens for real. |
+| **One-click updates** | **Check for updates** in the panel installs the newest GitHub release, no setup needed. See what's new, go back up to 3 versions, or try betas. The Marketplace and HACS offer updates too. |
 | **Automation support** | An on/off switch, sensors for the latest alert and headline count, and an event for every new alert headline. |
 
 ## Take a tour
@@ -188,8 +194,13 @@ After installing or updating, refresh the page once so your browser loads the ne
 3. Below, under **Add agencies**, tap a source to add it, or **Select all** to add a whole group. Use the search box to find one.
 4. In **Your tickers**, drag a source (or use **▲** and **▼**) to change the order. Change the name shown on its bar, or pick a new colour.
 5. To add your own source, go to **Add a custom feed**, paste its RSS or Atom address, select **Test feed**, then **Add feed**.
+6. For more, use the other pages in the sidebar of the panel:
+   - **International:** tick a whole region or single sources, and turn on **World Breaking**.
+   - **Local TV:** tick a state, a TV market or single stations. Under **Options**, choose **Breaking only** or **One ticker per state**.
+   - **Weather alerts:** tick your state. Leave **Warnings only** on to skip watches and advisories.
+   - **Industries & Watchlist:** add the companies you care about (or a starter list), and tick the industries to follow.
 
-Changes are saved and shown on every screen straight away.
+Changes are saved and shown on every screen straight away. Open **Status** any time to see which feeds are working.
 
 ### Part 5: Set up alerts
 
@@ -250,7 +261,10 @@ Everything else (bar height, text size, speed, colours, labels) is set once in t
 | 🚨 **Breaking Across the U.S.** | One ticker: explosions, fires, evacuations, hazmat and disasters from Google News and 36 local TV stations |
 | 🛡️ **Cybersecurity** | Krebs on Security, The Hacker News, BleepingComputer, Dark Reading, SecurityWeek, The Record, Help Net Security, SANS ISC, Schneier, CyberScoop, Security Affairs, The Register, Cybernews |
 | 🏛️ **Government Cyber Alerts** | CISA Advisories, Alerts, ICS and News, CISA KEV, FBI IC3, FBI press, UK NCSC, Canada Cyber Centre, Australia ACSC, Microsoft Security, Cloudflare Security |
-| 💻 **Technology** · 🔭 **Science & Space** · 🩺 **Health** · 📈 **Business & Markets** · 🏈 **Sports** · 🌪️ **Weather & Disasters** · 🎮 **Gaming** | 27 more, including Ars Technica, NASA, WHO, CNBC, ESPN, the National Hurricane Center, USGS earthquakes and IGN |
+| 💻 **Technology** · 🔭 **Science & Space** · 🩺 **Health** · 📈 **Business & Markets** · 🏈 **Sports** · 🌪️ **Weather & Disasters** · 🎮 **Gaming** | Ars Technica, NASA, WHO, CDC, FDA, CNBC, ESPN, the NFL, NBA, MLB and NHL, the National Hurricane Center, USGS earthquakes, IGN, Steam and more |
+| ⚠️ **Service Outages** · 🧩 **Vendor Security Advisories** · ⚡ **Power** · 📶 **Telecom** | Status pages (AWS, Azure, Microsoft 365, Google Cloud, Cloudflare, GitHub and more), patch advisories (Microsoft, Cisco, Fortinet, Palo Alto, Ivanti, VMware and more), power outages and carriers |
+| 🔬 **Threat Intelligence** · 🔓 **Data Breaches** · 🔔 **Recalls & Safety** | Talos, Unit 42, Mandiant, Microsoft Threat Intelligence and more; Have I Been Pwned and DataBreaches.net; CPSC, FDA, USDA and NHTSA recalls |
+| ⚠️ **Weather Alerts** · 📺 **Local TV** · 🗺️ **International** · 🏢 **Industries** | National Weather Service alerts by state, about 400 local TV stations, 164 international sources and 8 industry tickers, chosen on their own pages in the panel |
 
 ## Alerts
 
@@ -264,6 +278,7 @@ Everything else (bar height, text size, speed, colours, labels) is set once in t
 | **Glow new alerts** | How many times a brand-new alert headline pulses as it scrolls by. |
 | **Chime** | Soft bell, glass ping, marimba, sonar blip or news flash, with a more urgent version for breaking news. |
 | **Quiet hours** | No chime between these times. Highlights and notifications still work. |
+| **Watchlist** | Companies and organisations to look for in every ticker (under **Industries & Watchlist**). A name typed with a capital letter only matches that way. **Only security news** flags a name only in breach, hack, ransomware, leak or outage headlines. |
 
 ## Updates
 
@@ -271,6 +286,8 @@ Updates come from this repository's GitHub releases. There are two ways to get t
 
 - **Marketplace or HACS:** when a new release is published, Home Assistant offers the update like any other integration.
 - **The HATickerSec panel:** open **Updates** and select **Check for updates**, then **Install**. HATickerSec also checks by itself every few hours and shows a pop-up once per new version. The **Update** entity under **Settings → Updates** works the same way.
+
+The **Updates** page also shows **What's new** in the installed version, and **Previous versions** lists up to 3 versions back: **Go back** installs an older one if an update causes a problem, and HATickerSec won't offer the version you left again until a newer one comes out. Choose the **Beta** channel to get test versions (GitHub pre-releases) too.
 
 After installing, restart Home Assistant and refresh your browser.
 
@@ -302,14 +319,15 @@ After installing, restart Home Assistant and refresh your browser.
 
 ### Events
 
-`hatickersec_alert` fires once for every new keyword or breaking headline:
+`hatickersec_alert` fires once for every new keyword, breaking or watchlist headline:
 
 | Key | Description |
 |---|---|
 | `agency` | The source's name |
-| `why` | `BREAKING`, or `Keyword: …` with the words that matched |
+| `why` | `BREAKING`, `Watchlist: …` or `Keyword: …` with the names or words that matched |
 | `breaking` | `true` for breaking news |
 | `keywords` | The keywords that matched |
+| `watch` | The watchlist names that matched |
 | `title` | The headline |
 | `link` | The story's address |
 | `original` | The headline before translation, if it was translated |

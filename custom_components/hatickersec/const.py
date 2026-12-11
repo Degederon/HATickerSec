@@ -5,7 +5,7 @@ import copy
 
 DOMAIN = "hatickersec"
 NAME = "HATickerSec"
-VERSION = "1.0.6"
+VERSION = "1.1.0"
 
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 EVENT_ALERT = f"{DOMAIN}_alert"
@@ -22,6 +22,16 @@ DEFAULTS: dict = {
     "overrides": {},
     # User-added feeds: [{ id, name, url, lang, color, region: 'Custom' }]
     "custom": [],
+    # Local TV (panel → Local TV): whole states, whole TV markets and single stations.
+    "localTv": {"states": [], "markets": [], "stations": [], "breakingOnly": False, "perState": False, "own": []},
+    # Industry tickers (panel → Industries & Watchlist): ids from industries.json.
+    "industries": {"on": []},
+    # Organisations to watch for in every ticker.
+    "watchlist": {"names": [], "securityOnly": True, "notify": True},
+    # Weather alerts (panel → Weather alerts): National Weather Service alerts for these states.
+    "weatherAlerts": {"states": [], "warningsOnly": True},
+    # International (panel → International): sources go in `enabled`; this holds the World Breaking switch.
+    "intl": {"worldBreaking": False},
     "display": {
         "position": "bottom",   # always bottom: docked along the bottom of every Home Assistant page
         "maxHeightPct": 50,     # docked tickers use at most this much of the screen height, then scroll
@@ -45,7 +55,9 @@ DEFAULTS: dict = {
         "maxAgeHours": 24,      # 0 = no limit
         "autoCheck": True,      # check for app updates by itself
         "checkHours": 3,
-        "manifestUrl": "",      # latest.json share link (blank = the built-in link)
+        "manifestUrl": "",      # not used (updates come from GitHub releases)
+        "channel": "stable",    # stable | beta (GitHub pre-releases too)
+        "hold": "",             # after going back to an older version: don't offer this version (or older) again
     },
     "translation": {
         "enabled": False,

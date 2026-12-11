@@ -2,6 +2,31 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.0] - 2026-12-11
+
+Everything new in the TickerSec PC app up to version 2.8.10, in Home Assistant.
+
+### Added
+
+- **Weather alerts:** official National Weather Service alerts for the states you pick (all 50 states, DC, Puerto Rico and the territories) in one ⚠️ Weather Alerts ticker. **Warnings only** (on by default) leaves out watches and advisories.
+- **Local TV:** about 400 local TV news stations. Pick a whole state, a TV market or single stations. They scroll in one 📺 Local TV ticker, or one per state, with an optional **Breaking only** filter. 📌 gives a station a ticker of its own.
+- **International:** 164 sources from 15 world regions, and a 🌐 **World Breaking** ticker of incidents anywhere in the world.
+- **Industries & Watchlist:** eight industry tickers of cyber incidents, and a watchlist of companies. A headline that mentions one gets a cyan highlight, a 👁 tag and an optional pop-up. **Only security news** keeps it to breaches, hacks, ransomware, leaks and outages.
+- **101 more built-in sources** (248 in all), including Service Outages, Vendor Security Advisories, Power Related News, Internet & Telecom News, Threat Intelligence, Data Breaches and Recalls & Safety, plus AP, Reuters, NBC News, CDC, FDA and the major sports leagues.
+- **Status page:** feed health at a glance, with quick actions.
+- **Headlines page**, and **live previews** on Display and Alerts.
+- Every source page has a count, search, **Clear all** (asks first, with Undo), **Select all / Clear** per group, and **Test selected / Test all / Save results…** (a CSV file).
+- **Updates:** What's new for the installed version, **Previous versions** (go back up to 3 versions), and a **Beta** channel.
+- The Local TV, Industries and International lists refresh themselves from the TickerSec repository between versions, checked against their published checksums.
+
+### Changed
+
+- A source whose own feed fails tries its other addresses, then Google News headlines from the same site.
+- A feed used by several tickers is fetched once and shared.
+- Headlines with a partial link open the right page; headlines without one open a search for the headline.
+- Combined tickers say "Couldn't reach…" only when every source fails; otherwise they say how many are unreachable.
+- Watchlist matches appear in the `hatickersec_alert` event (`watch`).
+
 ## [1.0.6] - 2026-12-01
 
 ### Changed

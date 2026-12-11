@@ -1,6 +1,6 @@
 """Keyword alerts and "breaking" detection.
 
-classify() marks each headline: item["alert"] = {"breaking": bool, "keywords": [...]}
+classify() marks each headline: item["alert"] = {"breaking": bool, "keywords": [...], "watch": [...]}
 and (optionally) moves breaking headlines to the front of their bar.
 """
 from __future__ import annotations
@@ -29,6 +29,22 @@ def keyword_matchers(keywords) -> list[tuple[str, re.Pattern]]:
     return out
 
 
+def watch_matchers(names) -> list[tuple[str, re.Pattern]]:
+    """Watchlist names (companies, organisations).
+
+    A name typed with a capital letter ("Target", "Delta Air Lines") must match that way,
+    so everyday words don't count; a name typed all in lower case matches any case.
+    """
+    out = []
+    for n in names or []:
+        n = str(n).strip()
+        if not n:
+            continue
+        flags = re.IGNORECASE if n == n.lower() else 0
+        out.append((n, re.compile(_EDGE_BEFORE + re.escape(n) + _EDGE_AFTER, flags)))
+    return out
+
+
 def breaking_matchers(words) -> list[tuple[re.Pattern, re.Pattern]]:
     """A headline is "breaking" when it starts with one of the words and either
 
@@ -50,6 +66,10 @@ def classify(items: list[dict], cfg: dict | None) -> list[dict]:
     a = cfg or {}
     kws = keyword_matchers(a.get("keywords"))
     brk = breaking_matchers(a.get("breakingWords")) if a.get("breaking") else []
+    # cfg["watch"] = {names, securityOnly, securityWords}: watchlist hits go in item["alert"]["watch"].
+    w = a.get("watch") or {}
+    wm = watch_matchers(w.get("names"))
+    sec = keyword_matchers(w.get("securityWords")) if w.get("securityOnly") else None
 
     out = []
     for it in items:
@@ -61,7 +81,12 @@ def classify(items: list[dict], cfg: dict | None) -> list[dict]:
             sep.search(title) or caps.search(title) or (original and (sep.search(original) or caps.search(original)))
             for sep, caps in brk
         )
-        alert = {"breaking": bool(breaking), "keywords": keywords} if (keywords or breaking) else None
+        watch = [n for n, rx in wm if rx.search(text)] if wm else []
+        # Longest name wins ("JPMorgan Chase" over "JPMorgan"); only security news when asked.
+        watch = [x for x in watch if not any(y != x and x in y for y in watch)]
+        if watch and sec is not None and not any(rx.search(text) for _w, rx in sec):
+            watch = []
+        alert = {"breaking": bool(breaking), "keywords": keywords, "watch": watch} if (keywords or breaking or watch) else None
         out.append({**it, "alert": alert})
 
     if a.get("breaking") and a.get("breakingFront"):

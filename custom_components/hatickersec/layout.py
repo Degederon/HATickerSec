@@ -14,8 +14,18 @@ CATEGORIES: dict[str, dict] = {
     "Cybersecurity": {"icon": "🛡️", "color": "#22c55e"},
     "Government Cyber Alerts": {"icon": "🏛️", "color": "#3b82f6"},
     # One ticker watching many sources: starts as a single bar, newest first.
+    "Power Related News": {"icon": "⚡", "color": "#facc15", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Internet & Telecom News": {"icon": "📶", "color": "#a855f7", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Service Outages": {"icon": "⚠️", "color": "#f59e0b", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Vendor Security Advisories": {"icon": "🧩", "color": "#38bdf8", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Threat Intelligence": {"icon": "🔬", "color": "#a78bfa"},
+    "Data Breaches": {"icon": "🔓", "color": "#f87171"},
     "Cyber Breaking News": {"icon": "⚡", "color": "#22d3ee", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "World Breaking": {"icon": "🌐", "color": "#f43f5e", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
     "Breaking Across the U.S.": {"icon": "🚨", "color": "#ef4444", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Recalls & Safety": {"icon": "🔔", "color": "#ef4444", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Weather Alerts": {"icon": "⚠️", "color": "#f59e0b", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
+    "Local TV": {"icon": "📺", "color": "#14b8a6", "consolidated": True, "defaultCollapsed": True, "newestFirst": True},
     "Technology": {"icon": "💻", "color": "#a259ff"},
     "Science & Space": {"icon": "🔭", "color": "#4c6ef5"},
     "Health": {"icon": "🩺", "color": "#ef4444"},
@@ -27,13 +37,51 @@ CATEGORIES: dict[str, dict] = {
 
 HEADER_H = 22
 
+# Local TV can be split into one ticker per state: "Local TV · Massachusetts".
+LOCAL_PREFIX = "Local TV · "
+# Industry tickers ("Industry · Finance & Crypto") come from industries.json.
+INDUSTRY_PREFIX = "Industry · "
+# International regions ("World · Nordics") come from intl.json: a title strip
+# each, collapsed into one combined bar until expanded.
+WORLD_PREFIX = "World · "
+_industry_meta: dict[str, dict] = {}
+_world_meta: dict[str, dict] = {}
+
+
+def set_industries(industries: list[dict]) -> None:
+    global _industry_meta
+    _industry_meta = {f"{INDUSTRY_PREFIX}{i['name']}": {"icon": i.get("icon") or "🏢", "color": i.get("color") or "#5b8cff", "label": i["name"],
+                                                     "consolidated": True, "defaultCollapsed": True, "newestFirst": True}
+                      for i in industries or []}
+
+
+def set_intl(regions: list[dict]) -> None:
+    global _world_meta
+    _world_meta = {f"{WORLD_PREFIX}{r['name']}": {"icon": r.get("icon") or "🌍", "color": r.get("color") or "#5b8cff", "label": r["name"], "defaultCollapsed": True}
+                   for r in regions or []}
+
+
+def cat_meta(cat: str | None) -> dict | None:
+    if not isinstance(cat, str):
+        return None
+    if cat in CATEGORIES:
+        return CATEGORIES[cat]
+    if cat.startswith(LOCAL_PREFIX):
+        return {**CATEGORIES["Local TV"], "label": cat}
+    if cat.startswith(WORLD_PREFIX):
+        return _world_meta.get(cat) or {"icon": "🌍", "color": "#5b8cff", "label": cat[len(WORLD_PREFIX):], "defaultCollapsed": True}
+    if cat.startswith(INDUSTRY_PREFIX):
+        return _industry_meta.get(cat) or {"icon": "🏢", "color": "#5b8cff", "label": cat[len(INDUSTRY_PREFIX):],
+                                           "consolidated": True, "defaultCollapsed": True, "newestFirst": True}
+    return None
+
 
 def is_category(region: str | None) -> bool:
-    return region in CATEGORIES
+    return cat_meta(region) is not None
 
 
 def is_consolidated(cat: str) -> bool:
-    return bool(CATEGORIES.get(cat, {}).get("consolidated"))
+    return bool((cat_meta(cat) or {}).get("consolidated"))
 
 
 def is_collapsed(cat: str, collapsed: dict | None = None) -> bool:
@@ -46,7 +94,7 @@ def is_collapsed(cat: str, collapsed: dict | None = None) -> bool:
         return True
     if collapsed.get(cat) in (True, False):
         return bool(collapsed[cat])
-    return bool(CATEGORIES.get(cat, {}).get("defaultCollapsed"))
+    return bool((cat_meta(cat) or {}).get("defaultCollapsed"))
 
 
 def layout_rows(agencies: list[dict], collapsed: dict | None = None) -> list[dict]:
@@ -118,7 +166,7 @@ def to_view(payload: dict, agencies: list[dict], collapsed: dict) -> dict:
     rows: list[dict] = []
     for r in layout_rows(agencies, collapsed):
         if r["kind"] == "header":
-            meta = CATEGORIES[r["cat"]]
+            meta = cat_meta(r["cat"]) or {}
             rows.append({**r, **meta, "title": meta.get("label") or r["cat"]})
             continue
         if r["kind"] == "bar":
@@ -131,13 +179,14 @@ def to_view(payload: dict, agencies: list[dict], collapsed: dict) -> dict:
             continue
         members = [by_id[i] for i in r["ids"] if i in by_id]
         with_items = [m for m in members if m.get("items")]
-        meta = CATEGORIES[r["cat"]]
+        meta = cat_meta(r["cat"]) or {"icon": "📰", "color": "#5b8cff"}
         label = meta.get("label") or r["cat"]
         n = len(r["ids"])
         items = _newest(with_items) if meta.get("newestFirst") else _interleave(with_items)
+        # "Couldn't reach" only when every source failed; otherwise say how many did.
         err = None
-        if not with_items:
-            err = next((m.get("error") for m in members if m.get("error")), None)
+        if not with_items and members and all(m.get("error") for m in members):
+            err = members[0]["error"]
         rows.append({
             "kind": "bar", "cat": r["cat"], "merged": True, "fixed": bool(meta.get("consolidated")),
             "bar": {
@@ -148,8 +197,10 @@ def to_view(payload: dict, agencies: list[dict], collapsed: dict) -> dict:
                 "color": meta["color"], "cat": r["cat"],
                 # Keep the combined bar a sensible length: newest 40 across its sources.
                 "items": items[:40],
+                "label": label,
                 "loaded": any(m.get("loaded") for m in members),
                 "error": err,
+                "failed": sum(1 for m in members if m.get("error")), "total": len(members),
             },
         })
 

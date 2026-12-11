@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN, VERSION
 from .layout import CATEGORIES
+from . import nws
 from .presets import PRESETS
 
 
@@ -23,7 +24,8 @@ def _engine(hass: HomeAssistant, connection, msg) -> Any:
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
     for cmd in (ws_subscribe, ws_category, ws_set_flag, ws_set_active, ws_refresh, ws_settings_get, ws_settings_save,
-                ws_feed_test, ws_translate_test, ws_demo, ws_alert_test, ws_update_state, ws_update_check, ws_update_install):
+                ws_feed_test, ws_translate_test, ws_demo, ws_alert_test, ws_update_state, ws_update_check, ws_update_install,
+                ws_update_versions, ws_update_whats_new, ws_update_install_version, ws_update_resume, ws_status_info, ws_status_action):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -98,6 +100,8 @@ def ws_settings_get(hass, connection, msg) -> None:
     connection.send_result(msg["id"], {
         "version": VERSION, "settings": engine.settings, "presets": PRESETS, "status": engine.status,
         "categories": CATEGORIES, "update": engine.updater.public_state(),
+        "localTv": engine.catalogs.local_tv, "industries": engine.catalogs.industries, "intl": engine.catalogs.intl,
+        "nws": nws.stations(), "info": engine.status_info(),
     })
 
 
@@ -171,3 +175,62 @@ async def ws_update_install(hass, connection, msg) -> None:
     if (engine := _engine(hass, connection, msg)) is None:
         return
     connection.send_result(msg["id"], await engine.updater.async_install())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/update/versions"})
+@websocket_api.async_response
+async def ws_update_versions(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], await engine.updater.list_versions())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/update/whats_new"})
+@websocket_api.async_response
+async def ws_update_whats_new(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], await engine.updater.whats_new())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/update/install_version", vol.Required("version"): str})
+@websocket_api.async_response
+async def ws_update_install_version(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], await engine.updater.install_version(msg["version"]))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/update/resume"})
+@websocket_api.async_response
+async def ws_update_resume(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], await engine.updater.resume())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/status/info"})
+@callback
+def ws_status_info(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], engine.status_info())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/status/action", vol.Required("what"): str})
+@callback
+def ws_status_action(hass, connection, msg) -> None:
+    """Panel → Status → Quick actions."""
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    if msg["what"] == "toggleHidden":
+        engine.set_flag("hidden", not engine.settings.get("hidden"))
+    elif msg["what"] == "rebuild":
+        engine.rebuild_screens()
+    connection.send_result(msg["id"], True)

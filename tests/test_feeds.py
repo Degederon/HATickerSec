@@ -116,7 +116,7 @@ check([i["title"] for i in merged["bar"]["items"]].count("Same story!") == 1, "t
 v2 = layout.to_view({"bars": bars, "fetchedAt": now}, agencies, {"Cybersecurity": True})
 check(any(r.get("merged") and r["cat"] == "Cybersecurity" for r in v2["rows"]), "a collapsed category becomes one bar")
 
-check(len(presets.PRESETS) == 147 and len({p["id"] for p in presets.PRESETS}) == 147, "147 sources, unique ids")
+check(len(presets.PRESETS) == 248 and len({p["id"] for p in presets.PRESETS}) == 248, "248 sources, unique ids")
 
 print(f"\n{failures} failure(s)")
 sys.exit(1 if failures else 0)

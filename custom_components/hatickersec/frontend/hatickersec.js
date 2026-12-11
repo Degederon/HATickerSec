@@ -7,7 +7,7 @@
 if (window.__hatickersecLoaded) return;
 window.__hatickersecLoaded = true;
 
-const VERSION = '1.0.6';
+const VERSION = '1.1.0';
 const PANEL_PATH = '/hatickersec';
 
 // ── This device ─────────────────────────────────────────────────────
@@ -90,6 +90,9 @@ const TICKER_CSS = `
   color: #fff; background: color-mix(in srgb, var(--sc) 55%, rgba(0,0,0,.4)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc) 80%, transparent); }
 .item mark { color: #1a1300; background: linear-gradient(180deg, #ffe58a, #f6c344); border-radius: 4px; padding: 0 4px; text-shadow: none; font-weight: 700; }
 .item.kw { background: rgba(246,195,68,.10); box-shadow: inset 0 0 0 1px rgba(246,195,68,.35); }
+.item.watch { background: rgba(34,211,238,.10); box-shadow: inset 0 0 0 1px rgba(34,211,238,.45); }
+.item .watch-tag { font-size: .66em; font-weight: 800; letter-spacing: .04em; padding: 2px 7px; border-radius: 4px; color: #04212a;
+  background: linear-gradient(180deg, #67e8f9, #06b6d4); box-shadow: 0 0 10px rgba(34,211,238,.55); }
 .item.brk { color: #fff; background: linear-gradient(180deg, rgba(220,30,40,.42), rgba(150,10,20,.42)); box-shadow: inset 0 0 0 1px rgba(255,90,90,.55); }
 .item .brk-tag { font-size: .66em; font-weight: 900; letter-spacing: .1em; padding: 2px 7px; border-radius: 4px; color: #fff;
   background: linear-gradient(180deg, #ff2d3a, #a8000c); box-shadow: 0 0 12px rgba(255,40,50,.75); animation: brkblink 1.1s steps(2, start) infinite; }
@@ -253,7 +256,10 @@ class Bar {
     this.label.addEventListener('click', () => { if (this.data && this.data.cat && !this.data.fixed) client.toggleCategory(this.data.cat); });
     this.track.addEventListener('click', e => {
       const it = e.target.closest('.item');
-      if (it && it.dataset.link) openLink(it.dataset.link);
+      if (!it) return;
+      // No address at all: search for the headline instead.
+      if (!it.dataset.link) it.dataset.link = `https://www.google.com/search?q=${encodeURIComponent(it.textContent.trim().slice(0, 200))}`;
+      openLink(it.dataset.link);
     });
     this.update(data, true);
   }
@@ -296,13 +302,15 @@ class Bar {
     const vis = this.visible();
     if (!vis.length) {
       const d = this.cfg.display, data = this.data;
+      const label = data.label || data.name;
+      const down = data.failed ? ` (${data.failed} of ${data.total} sources unreachable right now)` : '';
       if (this.all.length && d.onlyNew) {
         const mins = d.newMinutes > 0 ? d.newMinutes : 30;
-        this.showMessage(`No new ${data.title || data.name} headlines in the last ${mins} minutes — waiting for fresh news`, false);
+        this.showMessage(`No new ${label} headlines in the last ${mins} minutes — waiting for fresh news${down}`, false);
       } else if (data.error) {
-        this.showMessage(`Couldn't reach ${data.title || data.name} (${data.error}) — will retry`, true);
+        this.showMessage(`Couldn't reach ${label} (${data.error}) — will retry`, true);
       } else if (data.loaded) {
-        this.showMessage(`${data.title || data.name} has no headlines right now — checking again at the next update`, false);
+        this.showMessage(`${label} has no headlines right now — checking again at the next update${down}`, false);
       } else {
         this.showMessage('Loading headlines…', false);
       }
@@ -329,7 +337,10 @@ class Bar {
       const al = it.alert;
       if (al && al.breaking) span.classList.add('brk');
       if (al && al.keywords.length && a.highlight) span.classList.add('kw');
+      const watched = al && al.watch && al.watch.length;
+      if (watched) span.classList.add('watch');
       if (it.flash && (glowed.get(keyOf(it)) || 0) < (a.glowPasses ?? 3)) span.classList.add('glow', al && al.breaking ? 'glow-red' : 'glow-gold');
+      if (watched) span.appendChild(el('span', 'watch-tag', `👁 ${al.watch[0]}`));
       if (al && al.breaking) span.appendChild(el('span', 'brk-tag', 'BREAKING'));
       else if (it.date && d.newMinutes > 0 && Date.now() - it.date < d.newMinutes * 60000) span.appendChild(el('span', 'new', 'NEW'));
       if (it.source) {
@@ -337,7 +348,7 @@ class Bar {
         chip.style.setProperty('--sc', it.source.color || '#888');
         span.appendChild(chip);
       }
-      span.appendChild(titleWithMarks(it.title, al && a.highlight ? al.keywords : []));
+      span.appendChild(titleWithMarks(it.title, [...(al && a.highlight ? al.keywords : []), ...(watched ? al.watch : [])]));
       if (d.showTime && it.date) span.appendChild(el('span', 'age', ago(it.date)));
       run.appendChild(span);
       run.appendChild(el('span', 'sep', '◆'));
@@ -546,6 +557,12 @@ const client = {
         break;
       case 'popup':
         if (deviceGet().popups) popups.show(m.popup);
+        break;
+      case 'rebuild':
+        // Panel → Status → Refresh the tickers: draw every ticker on this screen again from scratch.
+        if (dock.elm) { dock.elm.remove(); dock.elm = null; }
+        for (const v of views) { if (this.cfg) v.applyConfig(this.cfg); if (this.news && !v.off) v.applyNews({ ...this.news, force: (this.news.rows || []).filter(r => r.kind === 'bar').map(r => r.bar.id) }); }
+        dock.update();
         break;
     }
   },
