@@ -1,9 +1,21 @@
 {
   "domain": "hatickersec",
   "name": "HATickerSec",
-  "codeowners": ["@Degederon"],
+  "categories": [
+    "news_social_media",
+    "security_safety"
+  ],
+  "codeowners": [
+    "@Degederon"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "frontend", "panel_custom", "websocket_api", "persistent_notification"],
+  "dependencies": [
+    "http",
+    "frontend",
+    "panel_custom",
+    "websocket_api",
+    "persistent_notification"
+  ],
   "documentation": "https://github.com/Degederon/HATickerSec",
   "integration_type": "service",
   "iot_class": "cloud_polling",
