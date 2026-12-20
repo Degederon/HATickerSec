@@ -12,9 +12,12 @@
 [![Languages](https://img.shields.io/badge/languages-English-2E9E6B.svg)](#languages)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Degederon&repository=HATickerSec&category=integration)
+[![Open your Home Assistant instance and start setting up HATickerSec.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=hatickersec)
+
 </div>
 
-Beautiful design and ease of use. https://github.com/Degederon/HATickerSec
+Created by Degederon as a concept Home Assistant integration. Be sure to post your [comments and feedback](https://github.com/Degederon/HATickerSec/issues)!
 
 "Is something happening right now?" HATickerSec answers that at a glance. It brings the latest headlines from the news and security sources you choose and scrolls them in sleek glass ticker bars, docked along the bottom of every Home Assistant screen, and in a card on any dashboard you like. Breaking news turns red and jumps to the front, your own keywords light up in gold, and a pop-up and chime make sure nothing important slips past, even on a wall tablet across the room.
 
@@ -24,9 +27,9 @@ Beautiful design and ease of use. https://github.com/Degederon/HATickerSec
 
 ### Install
 
-1. **Add the repository.** In Home Assistant, go to **Settings → Marketplace → Add via link** (on versions before 2026.11, use **HACS → ⋮ → Custom repositories**). Paste `https://github.com/Degederon/HATickerSec` and choose **Integration**.
-2. **Install it.** Open **HATickerSec**, select **Install**, then restart Home Assistant.
-3. **Turn it on.** Go to **Settings → Devices & services → + Add integration**, search for **HATickerSec**, pick up to four categories and where the tickers go, then select **Submit**.
+1. **Open it in HACS.** Select the **Open in HACS** button above, then select **Open link**. (Or in Home Assistant, go to **Settings → Marketplace → Add via link**; on versions before 2026.11, use **HACS → ⋮ → Custom repositories**. Paste `https://github.com/Degederon/HATickerSec` and choose **Integration**.)
+2. **Install it.** On the **HATickerSec** page, select **Download** (or **Install**), then restart Home Assistant: **Settings → System → ⋮ → Restart Home Assistant**.
+3. **Turn it on.** Select the **Add integration** button above, or go to **Settings → Devices & services → + Add integration** and search for **HATickerSec**. Tick up to four categories, then select **Submit**.
 4. **Refresh your browser.** Press **Ctrl + Shift + R** (Mac: **Cmd + Shift + R**). In the companion app, use **Settings → Companion app → Debugging → Reset frontend cache**.
 
 The tickers appear straight away, docked at the bottom of every screen.
@@ -60,6 +63,7 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 - [Quick start](#quick-start)
 - [Features](#features)
 - [Take a tour](#take-a-tour)
+- [Settings](#settings)
 - [Requirements](#requirements)
 - [Step-by-step setup](#step-by-step-setup)
 - [Dashboard configuration](#dashboard-configuration)
@@ -69,12 +73,12 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 - [Actions](#actions)
 - [Entities and events](#entities-and-events)
 - [Automation examples](#automation-examples)
-- [Permissions and data](#permissions-and-data)
+- [Privacy](#privacy)
 - [WebSocket API](#websocket-api)
 - [Languages](#languages)
 - [Development](#development)
 - [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
+- [Comments and feedback](#comments-and-feedback)
 - [License](#license)
 
 ## Features
@@ -105,20 +109,32 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 
 ## Take a tour
 
-All pictures are from HATickerSec itself, with example headlines.
+All pictures are from HATickerSec running in Home Assistant, with example headlines.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/dashboard.png" alt="Tickers docked at the bottom of every screen, and a HATickerSec card on a dashboard." width="100%"><br><sub>Tickers docked at the bottom of every screen, and a HATickerSec card on a dashboard.</sub></td>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/alerts.png" alt="A breaking headline turns red and jumps to the front; pop-ups slide in." width="100%"><br><sub>A breaking headline turns red and jumps to the front; pop-ups slide in.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/dashboard.png" alt="Tickers docked at the bottom of every screen, and HATickerSec cards on a sections dashboard." width="100%"><br><sub>Tickers docked at the bottom of every screen, and HATickerSec cards on a sections dashboard.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/alerts.png" alt="A breaking headline turns red and jumps to the front, and a pop-up slides in." width="100%"><br><sub>A breaking headline turns red and jumps to the front, and a pop-up slides in.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-agencies.png" alt="Pick your sources in the HATickerSec panel, drag to reorder, and give each bar a name and colour." width="100%"><br><sub>Pick your sources in the HATickerSec panel, drag to reorder, and give each bar a name and colour.</sub></td>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-alerts.png" alt="Preview every alert, and set your keywords and breaking words." width="100%"><br><sub>Preview every alert, and set your keywords and breaking words.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-status.png" alt="Status: which feeds work, headline counts and quick actions." width="100%"><br><sub>Status: which feeds work, headline counts and quick actions.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-agencies.png" alt="News agencies: 248 built-in sources; drag to reorder, rename and recolour each bar." width="100%"><br><sub>News agencies: 248 built-in sources; drag to reorder, rename and recolour each bar.</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-display.png" alt="Place the tickers and set their size, speed and look." width="100%"><br><sub>Place the tickers and set their size, speed and look.</sub></td>
-<td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/phone.png" alt="On a phone." width="46%"><br><sub>On a phone.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-intl.png" alt="International: 164 sources in 15 regions, plus the World Breaking ticker." width="100%"><br><sub>International: 164 sources in 15 regions, plus the World Breaking ticker.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-localtv.png" alt="Local TV: about 400 stations by state, TV market or station." width="100%"><br><sub>Local TV: about 400 stations by state, TV market or station.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-weather.png" alt="Weather alerts: National Weather Service alerts for the states you pick." width="100%"><br><sub>Weather alerts: National Weather Service alerts for the states you pick.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-industries.png" alt="Industries & Watchlist: industry tickers, and companies to watch in every ticker." width="100%"><br><sub>Industries & Watchlist: industry tickers, and companies to watch in every ticker.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-alerts.png" alt="Alerts: keywords, breaking words, pop-ups, chimes, with a live preview." width="100%"><br><sub>Alerts: keywords, breaking words, pop-ups, chimes, with a live preview.</sub></td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-display.png" alt="Display: size, speed and look, with a live preview." width="100%"><br><sub>Display: size, speed and look, with a live preview.</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-updates.png" alt="Updates: one-click updates, what's new, and going back to an earlier version." width="100%"><br><sub>Updates: one-click updates, what's new, and going back to an earlier version.</sub></td>
+<td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/phone.png" alt="On a phone: the dashboard scrolls clear of the docked tickers." width="46%"><br><sub>On a phone: the dashboard scrolls clear of the docked tickers.</sub></td>
 </tr>
 </table>
 
@@ -129,6 +145,26 @@ A single installation provides three parts:
 - **Integration** (`hatickersec`): fetches the feeds, finds breaking and keyword headlines, translates, and provides the switches, sensors, events, notifications and updates.
 - **Tickers and card** (`custom:hatickersec-card`): the glass bars, docked on every page and as a dashboard card, served by the integration and loaded on every page automatically.
 - **Panel** (**HATickerSec** in the sidebar): every setting, for administrators.
+
+## Settings
+
+Everything is set in the **HATickerSec** panel in the sidebar (administrators only). Changes save by themselves and show on every screen straight away.
+
+| Page | What you set there |
+|---|---|
+| **Status** | See which feeds work and why one doesn't, headline counts, and quick actions: **Refresh headlines**, **Hide/Show docked tickers**, **Refresh the tickers**. |
+| **News agencies** | Your tickers, top to bottom: add the 248 built-in sources, drag to reorder, rename or recolour a bar, add a custom RSS or Atom feed, and test them. |
+| **International** | 164 sources in 15 world regions, and the **World Breaking** ticker. |
+| **Local TV** | About 400 stations: tick a state, a TV market or single stations. **Breaking only**, **One ticker per state**, and 📌 for a ticker of its own. |
+| **Weather alerts** | National Weather Service alerts for the states you pick. **Warnings only** is on by default. |
+| **Industries & Watchlist** | Companies to watch for in every ticker (**Only security news**, **Alert me**), and industry tickers. |
+| **Headlines** | Every headline in one searchable list. |
+| **Display** | Bar height, text size, speed, **NEW** time, how much of the screen the tickers may use, and **This device** (docked tickers, pop-ups and chimes for just this screen). |
+| **Alerts** | Keywords, breaking words, pop-ups, Home Assistant notifications and a notify service, chimes and quiet hours. |
+| **Updates** | **Check for updates**, the **Stable** or **Beta** channel, **What's new** and **Previous versions**. |
+| **Translation** | Translate headlines from sources in other languages (Google, MyMemory, LibreTranslate or DeepL). |
+
+Every source page has a search box, a count, **Clear all** (with **Undo**), and **Test selected**, **Test all** and **Save results…** (a CSV file).
 
 ## Requirements
 
@@ -397,7 +433,7 @@ actions:
       entity_id: switch.hatickersec
 ```
 
-## Permissions and data
+## Privacy
 
 | Action | Allowed for |
 |---|---|
@@ -405,7 +441,10 @@ actions:
 | Open the HATickerSec panel, change settings, run previews, install updates | Administrators |
 
 - Settings are stored locally in `.storage/hatickersec.settings`, and the alerted headlines in `.storage/hatickersec.alerts_seen`.
-- Feeds are fetched straight from each source you turn on. With translation on, headlines are sent to the translation service you pick. Nothing else leaves your Home Assistant, except through the notify service you configure and the update check, which reads this repository's latest release on GitHub.
+- No account, no tracking and no analytics. HATickerSec only reads public feeds.
+- Feeds are fetched straight from each source you turn on. When a site's own feed fails, that site's headlines are read from Google News instead.
+- With translation on, headlines (never anything about you) are sent to the translation service you pick.
+- Nothing else leaves your Home Assistant, except through the notify service you configure, the update check (this repository's releases on GitHub), and the list check (the Local TV, Industries and International lists in the [TickerSec repository](https://github.com/Degederon/TickerSec) on GitHub).
 - Per device, **This device** settings are kept in that browser.
 
 ## WebSocket API
@@ -457,7 +496,7 @@ Your browser hasn't loaded the display file. Work through these steps in order a
 | Problem | Solution |
 |---|---|
 | No tickers at the bottom | Check that the **HATickerSec** switch is on, **Hide docked tickers** is off, and **Show docked tickers on this device** is on under **Display → This device**. |
-| A bar says **Couldn't reach …** | That source didn't answer. It keeps its last headlines and tries again at the next update. Some sites block automated requests; select **Test all agencies** to see which sources work from your Home Assistant. |
+| A bar says **Couldn't reach …** | That source didn't answer. It keeps its last headlines and tries again at the next update. Some sites block automated requests; open **Status** or select **Test all** under **News agencies** to see which sources work from your Home Assistant. |
 | The docked tickers take too much room on a phone | Under **Display → This device**, switch off **Show docked tickers** on the phone, or lower **Tickers may use up to**. |
 | No chime | Turn on **Play a chime** under **Alerts**, check **Quiet hours**, and check **Play chimes on this device**. Browsers only allow sound after the screen has been touched once since the page loaded. |
 | No pop-ups | Check **Pop-up alert** for keywords or breaking news under **Alerts**, and **Show alert pop-ups on this device**. A headline only alerts once. |
@@ -465,10 +504,10 @@ Your browser hasn't loaded the display file. Work through these steps in order a
 | The Marketplace doesn't offer an update | Open **HATickerSec** in the Marketplace, open the **⋮** menu and choose **Update information**. Updates appear once a new release is published on GitHub. |
 | Still the old version after an update | Restart Home Assistant, then hard-refresh the browser or reset the companion app's frontend cache. |
 
-## Contributing
+## Comments and feedback
 
-Bug reports and pull requests are welcome. When reporting a problem, please include your Home Assistant version, browser, and any relevant entries from the Home Assistant log.
+HATickerSec is a concept app, and your comments shape what comes next. Post ideas, questions and problems on the [Issues page](https://github.com/Degederon/HATickerSec/issues): select **New issue**, write what you saw, and include your Home Assistant version, your browser or phone, and any `hatickersec` lines from **Settings → System → Logs**. The **Feedback or a problem?** button in the HATickerSec panel opens the same page. Pull requests are welcome too.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE) © 2026 Degederon and Jay Appell
