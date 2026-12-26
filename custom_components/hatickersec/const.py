@@ -5,7 +5,7 @@ import copy
 
 DOMAIN = "hatickersec"
 NAME = "HATickerSec"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 EVENT_ALERT = f"{DOMAIN}_alert"
@@ -33,9 +33,9 @@ DEFAULTS: dict = {
     # International (panel → International): sources go in `enabled`; this holds the World Breaking switch.
     "intl": {"worldBreaking": False},
     "display": {
-        "position": "bottom",   # always bottom: docked along the bottom of every Home Assistant page
-        "mobile": True,         # "I use Home Assistant on phones or tablets": turning it on or off sets maxHeightPct
-        "maxHeightPct": 10,     # docked tickers use at most this much of the screen height, then scroll
+        "position": "card",     # the tickers show only on dashboards, in HATickerSec cards (1.1.2)
+        "maxHeightPctMobile": 10,   # phones and tablets (found by themselves): a card uses at most this much of the screen height, then scrolls
+        "maxHeightPct": 50,     # computers: the same, for a computer screen
         "barHeight": 38,
         "gap": 2,
         "fontSize": 17,
@@ -90,12 +90,13 @@ DEFAULTS: dict = {
     },
     "active": True,             # master switch: False = no tickers, fetching or alerts
     "paused": False,            # scrolling paused on every screen
-    "hidden": False,            # docked tickers hidden on every screen (cards still show)
+    "hidden": False,            # not used since 1.1.2 (it hid the tickers laid over every screen)
+    "dashboard": "",            # the Breaking News dashboard: "" = still to make, "claimed" = being made, else its address
     "updateNotified": "",       # the version the update pop-up was last shown for
 }
 
 
-# What the mobile switch sets "Tickers may use up to" to. The slider can still be moved afterwards.
+# Before 1.1.2 a switch set one share of the screen for every device: 10% (phones and tablets) or 50%.
 MOBILE_PCT = {True: 10, False: 50}
 
 

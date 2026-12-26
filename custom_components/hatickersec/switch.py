@@ -7,16 +7,21 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .const import DOMAIN
 from .entity import HATickerSecEntity
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
     engine = entry.runtime_data
+    # The "Hide docked tickers" switch went in 1.1.2 (nothing is laid over Home Assistant any more).
+    reg = er.async_get(hass)
+    if old := reg.async_get_entity_id("switch", DOMAIN, f"{DOMAIN}_hidden"):
+        reg.async_remove(old)
     add([ActiveSwitch(engine), FlagSwitch(engine, "only_new", "onlyNew", "mdi:new-box"),
-         FlagSwitch(engine, "paused", "paused", "mdi:pause-circle"),
-         FlagSwitch(engine, "hidden", "hidden", "mdi:eye-off")])
+         FlagSwitch(engine, "paused", "paused", "mdi:pause-circle")])
 
 
 class ActiveSwitch(HATickerSecEntity, SwitchEntity):

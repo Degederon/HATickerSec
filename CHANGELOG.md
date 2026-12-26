@@ -2,6 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.2] - 2026-12-26
+
+### Changed
+
+- **The tickers show only on dashboards.** Nothing is laid over Home Assistant any more: the tickers appear on the **Breaking News** dashboard and in any HATickerSec card, and Home Assistant's own pages and menus are left alone. Alert pop-ups and chimes still work on every screen.
+- **Phones and tablets are found automatically.** iPhones, iPads (also in desktop mode), Android and the Home Assistant app use up to 10% of the screen by default, and the tickers scroll inside the card. Computers use up to 50%. Both are sliders under **Display**.
+
+### Added
+
+- **Breaking News dashboard.** Setup, or updating from an older version, adds a **Breaking News** dashboard to the sidebar with the tickers, the latest alert, the on/off switch, the headline count and **Refresh now**. It's made once, the first time an administrator opens Home Assistant, and isn't put back if you delete it.
+- **Open the Breaking News dashboard**, a quick action on the **Status** page.
+
+### Removed
+
+- The **I use Home Assistant on phones or tablets** switch, now done automatically.
+- The **Hide docked tickers** switch (`switch.hatickersec_hide_docked_tickers`) and the **Keep docked tickers on top**, **Click-through** and **Show docked tickers on this device** options, which only applied to the overlay.
+
 ## [1.1.1] - 2026-12-26
 
 ### Added

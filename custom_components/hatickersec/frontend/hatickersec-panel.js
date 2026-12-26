@@ -419,7 +419,7 @@ const BODY = `
       </nav>
       <div class="side-foot">
         <div id="saveState" class="save-state">All changes saved</div>
-        <div class="hint">Right-click any ticker to open these settings.<br>The <b>Hide docked tickers</b> switch hides or shows the docked tickers.</div>
+        <div class="hint">Right-click any ticker to open these settings.<br>The tickers show on the <b>Breaking News</b> dashboard, or in any HATickerSec card.</div>
         <div class="feedback">
           <button class="btn ghost small" id="feedbackBtn" title="Opens the HATickerSec issues page on GitHub">💬 Feedback or a problem?</button>
           <div class="fb-note">Opens <span class="fb-addr">GitHub Issues</span></div>
@@ -444,7 +444,8 @@ const BODY = `
           <div class="card-head"><h2>Quick actions</h2></div>
           <div class="row wrap">
             <button class="btn ghost" id="qaRefresh">⟳ Refresh headlines</button>
-            <button class="btn ghost" id="qaHide">Hide docked tickers</button>
+            <button class="btn ghost" id="qaHide" hidden style="display:none">Hide docked tickers</button>
+            <button class="btn ghost" id="qaDash">Open the Breaking News dashboard</button>
             <button class="btn ghost" id="qaRebuild" title="Draws the tickers again from scratch on every open screen">↻ Refresh the tickers</button>
           </div>
           <span id="qaResult" class="test-result"></span>
@@ -518,12 +519,10 @@ const BODY = `
           <h1>Display</h1>
           <p>Changes show on the tickers right away — and in the preview below.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.1" title="Ticker preview"></iframe></div>
-        <div class="glass card toggles">
-          <label class="tgl"><input type="checkbox" id="mobile"><i></i><span><b>I use Home Assistant on phones or tablets</b> — on sets “Tickers may use up to” to 10%, so there is room for Home Assistant's menu. Off sets it to 50%. This is for every screen, and you can still move the slider yourself.</span></label>
-        </div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.2" title="Ticker preview"></iframe></div>
         <div class="glass card grid2">
-          <div class="field range"><div class="flabel">Tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height. The tickers dock at the bottom of every screen; more tickers than fit get a scrollbar.</div></div>
+          <div class="field range"><div class="flabel">On phones and tablets, tickers may use up to <b id="maxHeightPctMobileV"></b></div><input id="maxHeightPctMobile" type="range" min="5" max="100" step="5"><div class="muted small">of the screen height. HATickerSec tells phones and tablets (iPhone, iPad, Android, the Home Assistant app) from computers by itself. More tickers than fit scroll inside the card.</div></div>
+          <div class="field range"><div class="flabel">On computers, tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height. The tickers show on the Breaking News dashboard and in any HATickerSec card; a card's own “Maximum height” wins.</div></div>
           <div class="field range"><div class="flabel">Bar height <b id="barHeightV"></b></div><input id="barHeight" type="range" min="24" max="80" step="1"></div>
           <div class="field range"><div class="flabel">Text size <b id="fontSizeV"></b></div><input id="fontSize" type="range" min="11" max="40" step="1"></div>
           <div class="field range"><div class="flabel">Scroll speed <b id="speedV"></b></div><input id="speed" type="range" min="20" max="300" step="5"></div>
@@ -536,14 +535,14 @@ const BODY = `
           <label class="tgl"><input type="checkbox" id="showLabel"><i></i><span><b>Show agency name</b> on the left of each bar</span></label>
           <label class="tgl"><input type="checkbox" id="showTime"><i></i><span><b>Show age</b> of each headline (e.g. 12m)</span></label>
           <label class="tgl"><input type="checkbox" id="pauseOnHover"><i></i><span><b>Pause on hover</b> so a headline can be read and clicked</span></label>
-          <label class="tgl"><input type="checkbox" id="alwaysOnTop"><i></i><span><b>Keep docked tickers on top</b> of Home Assistant dialogs and menus — turn off to let them appear in front of the tickers</span></label>
-          <label class="tgl"><input type="checkbox" id="clickThrough"><i></i><span><b>Click-through</b> — the docked bars ignore the mouse, so you can click what's underneath</span></label>
+          <label class="tgl" hidden style="display:none"><input type="checkbox" id="alwaysOnTop"><i></i><span><b>Keep docked tickers on top</b> of Home Assistant dialogs and menus — turn off to let them appear in front of the tickers</span></label>
+          <label class="tgl" hidden style="display:none"><input type="checkbox" id="clickThrough"><i></i><span><b>Click-through</b> — the docked bars ignore the mouse, so you can click what's underneath</span></label>
         </div>
         <div class="glass card">
           <div class="card-head"><h2>This device</h2><span class="pill">Only this browser or tablet</span></div>
-          <p class="muted">Every screen with Home Assistant open shows HATickerSec. Switch parts off for just this device — handy for a phone, or a wall tablet that should stay quiet at night.</p>
+          <p class="muted">Alert pop-ups and chimes show on every screen with Home Assistant open. Switch them off for just this device — handy for a phone, or a wall tablet that should stay quiet at night.</p>
           <div class="toggles">
-            <label class="tgl"><input type="checkbox" id="devDock"><i></i><span><b>Show docked tickers</b> on this device</span></label>
+            <label class="tgl" hidden style="display:none"><input type="checkbox" id="devDock"><i></i><span><b>Show docked tickers</b> on this device</span></label>
             <label class="tgl"><input type="checkbox" id="devPopups"><i></i><span><b>Show alert pop-ups</b> on this device</span></label>
             <label class="tgl"><input type="checkbox" id="devSound"><i></i><span><b>Play chimes</b> on this device</span></label>
           </div>
@@ -557,13 +556,13 @@ const BODY = `
           <h1>Alerts</h1>
           <p>Make the headlines that matter to you stand out — and let you know even when the tickers are hidden.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.1" title="Alert preview"></iframe></div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.2" title="Alert preview"></iframe></div>
 
         <div class="glass card">
           <div class="card-head"><h2>Preview</h2><span class="pill">See what each part looks like</span></div>
           <div class="demo-grid">
             <div>
-              <div class="flabel">On the ticker <span class="small">(sample slides into your top bar for a minute)</span></div>
+              <div class="flabel">On the ticker <span class="small">(sample slides into the tickers on your dashboards for a minute)</span></div>
               <div class="row">
                 <button class="btn ghost demo" data-k="new">NEW headline</button>
                 <button class="btn ghost demo" data-k="keyword">Keyword headline</button>
@@ -1078,11 +1077,10 @@ function renderStatus() {
     warn: `${bad.length} feed${bad.length === 1 ? '' : 's'} need${bad.length === 1 ? 's' : ''} attention`, ok: 'Everything is working'
   }[state];
   $('#stSub').textContent = !on ? 'Turn it on with the switch on the left (or the HATickerSec switch entity).'
-    : INFO.hidden ? 'Press “Show docked tickers” below (or turn off the Hide docked tickers switch). Dashboard cards still show.'
     : `${ok.length} of ${rows.length} feeds working · last refresh ${agoText(last)}`;
   const kpi = (v, l, cls = '') => `<div class="kpi ${cls}"><b>${v}</b><small>${l}</small></div>`;
   $('#stKpis').innerHTML = kpi(`${ok.length}/${rows.length}`, 'feeds working', bad.length ? 'warn' : '') + kpi(headlines, 'headlines') +
-    kpi(agoText(last).replace(' ago', ''), 'last refresh') + kpi(INFO.hidden ? 'hidden' : 'shown', 'docked tickers');
+    kpi(agoText(last).replace(' ago', ''), 'last refresh') + kpi(`${(S.enabled || []).length}`, 'sources on');
   $('#qaHide').textContent = INFO.hidden ? 'Show docked tickers' : 'Hide docked tickers';
   $('#stFeedCount').textContent = `${rows.length} feeds`;
   const show = rows.filter(r => feedFilter === 'all' || (feedFilter === 'bad' ? (r.st && !r.st.ok) : (r.st && r.st.ok)))
@@ -1102,6 +1100,7 @@ function initStatus() {
   const res = t => { $('#qaResult').textContent = t; setTimeout(() => { $('#qaResult').textContent = ''; }, 5000); };
   $('#qaRefresh').addEventListener('click', () => { bridge.refresh(); res('Fetching fresh headlines…'); });
   $('#qaHide').addEventListener('click', async () => { await bridge.statusAction('toggleHidden'); refreshInfo(); });
+  $('#qaDash').addEventListener('click', () => bridge.openDashboard());
   $('#qaRebuild').addEventListener('click', async () => { await bridge.statusAction('rebuild'); res('Tickers redrawn on every open screen.'); });
   $('#stUpdGo').addEventListener('click', () => $('.nav[data-tab="updates"]').click());
   bridge.getUpdateState().then(st => { UPD = st || {}; renderStatus(); });
@@ -1870,6 +1869,7 @@ const fmt = {
   opacity: v => `${Math.round(v * 100)}%`, newMinutes: v => (+v ? `${v} min` : 'off (30 min when showing only NEW)'),
   chimeVolume: v => `${Math.round(v * 100)}%`,
   maxHeightPct: v => `${v}%`,
+  maxHeightPctMobile: v => `${v}%`,
   glowPasses: v => (+v ? `${v} pass${+v === 1 ? '' : 'es'}` : 'off'),
   refreshMinutes: v => `${v} min`, maxPerAgency: v => `${v}`, maxAgeHours: v => (+v ? `${v} h` : 'no limit')
 };
@@ -1906,14 +1906,7 @@ function dimForWindowMode() {
 
 function initDisplay() {
 
-  ['barHeight', 'fontSize', 'speed', 'opacity', 'gap', 'newMinutes', 'maxHeightPct'].forEach(id => bindRange(id, 'display'));
-  // On or off sets the slider; the slider can still be moved afterwards.
-  bindCheck('mobile', () => S.display.mobile, v => {
-    S.display.mobile = v;
-    S.display.maxHeightPct = v ? 10 : 50;
-    $('#maxHeightPct').value = S.display.maxHeightPct;
-    $('#maxHeightPctV').textContent = fmt.maxHeightPct(S.display.maxHeightPct);
-  });
+  ['barHeight', 'fontSize', 'speed', 'opacity', 'gap', 'newMinutes', 'maxHeightPct', 'maxHeightPctMobile'].forEach(id => bindRange(id, 'display'));
   dimForWindowMode();
   ['refreshMinutes', 'maxPerAgency', 'maxAgeHours'].forEach(id => bindRange(id, 'updates'));
   ['onlyNew', 'showLabel', 'showTime', 'pauseOnHover', 'clickThrough'].forEach(id =>
@@ -2133,7 +2126,7 @@ function initDemo() {
       if (!r.ha.ok) { msg = `Added to Home Assistant's notifications, but: ${r.ha.error}`; bad = true; }
       else msg = 'Home Assistant notification added — open the notification list (the bell in the sidebar).';
     }
-    else if (r.bar) msg = `Watch the ${r.bar} bar — the sample slides in from the right.${r.hidden ? ' (Your docked tickers are hidden — turn off “Hide docked tickers” to see them, or look at a HATickerSec card.)' : ''}${r.chimeOff ? ' The chime is off, so no sound.' : ''}`;
+    else if (r.bar) msg = `Watch the ${r.bar} bar — the sample slides in from the right. (on the Breaking News dashboard or any HATickerSec card)${r.chimeOff ? ' The chime is off, so no sound.' : ''}`;
     else if (k.startsWith('popup')) msg = 'Look at the bottom-right corner of the screen.';
     else if (r.quiet) msg = 'Played — note it is quiet hours, so real alerts stay silent right now.';
     out.className = `test-result ${bad ? 'bad' : 'ok'}`;
@@ -2238,6 +2231,7 @@ class HATickerSecPanel extends HTMLElement {
       openLink: url => { if (/^https:\/\//.test(url || '')) window.open(url, '_blank', 'noopener'); },
       sendFeedback: () => window.open('https://github.com/Degederon/HATickerSec/issues', '_blank', 'noopener'),
       openNotifySettings: () => {},
+      openDashboard: () => { history.pushState(null, '', '/breaking-news/news'); window.dispatchEvent(new CustomEvent('location-changed')); },
       exportLocalTv: csv => download(`HATickerSec Local TV test ${stamp()}.csv`, csv),
       exportResults: (csv, what) => download(`HATickerSec ${String(what || 'feed').replace(/[^\w &-]/g, '').slice(0, 40)} test ${stamp()}.csv`, csv),
       onStatus: listen('status'), onSettingsChanged: listen('settings'), onUpdateState: listen('update'),

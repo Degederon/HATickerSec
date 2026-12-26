@@ -117,21 +117,25 @@ class TickerEngine:
             await self._store.async_save(self.settings)
         else:
             self.settings = merge(default_settings(), saved)
-            # The mobile switch came in 1.1.1. Keep the height someone already had (50 was the default before).
             display = saved.get("display") or {}
-            if "mobile" not in display:
-                pct = display.get("maxHeightPct", MOBILE_PCT[False])
-                self.settings["display"].update(maxHeightPct=pct, mobile=pct <= MOBILE_PCT[True])
-            # Tickers always dock at the bottom; older versions also offered top and cards-only.
-            if self.settings["display"].get("position") != "bottom":
-                self.settings["display"]["position"] = "bottom"
+            d = self.settings["display"]
+            # 1.1.2: phones and tablets are found by themselves and get their own share of the screen
+            # (10%). Computers keep the share they had, unless it was the 1.1.1 phone setting (10%).
+            if "maxHeightPctMobile" not in display:
+                d["maxHeightPctMobile"] = MOBILE_PCT[True]
+                if display.get("mobile") is not False and d.get("maxHeightPct") == MOBILE_PCT[True]:
+                    d["maxHeightPct"] = MOBILE_PCT[False]
+            d.pop("mobile", None)
+            # 1.1.2: the tickers show only on dashboards, never laid over Home Assistant.
+            d["position"] = "card"
+            if saved != self.settings:
                 await self._store.async_save(self.settings)
         self._seen = dict.fromkeys(await self._seen_store.async_load() or [])
 
     def _apply_welcome(self, choice: dict | None) -> None:
         """Apply the categories picked when HATickerSec was added (up to 4).
 
-        No choice = U.S. News + World News. The tickers always dock at the bottom.
+        No choice = U.S. News + World News. The tickers show on the Breaking News dashboard.
         """
         s = self.settings
         ids = list((choice or {}).get("categories") or ["us", "world"])[:4]
@@ -143,9 +147,7 @@ class TickerEngine:
         for c in cats:   # chosen categories start with their default (expanded, or one bar)
             if c.get("category"):
                 s["display"]["collapsed"].pop(c["category"], None)
-        s["display"]["position"] = "bottom"
-        mobile = (choice or {}).get("mobile", True) is not False
-        s["display"].update(mobile=mobile, maxHeightPct=MOBILE_PCT[mobile])
+        s["display"]["position"] = "card"
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.settings, 1)
@@ -242,10 +244,12 @@ class TickerEngine:
         nxt["active"] = self.settings["active"]
         nxt["paused"] = self.settings["paused"]
         nxt["hidden"] = self.settings["hidden"]
+        nxt["dashboard"] = self.settings.get("dashboard", "")
         nxt["updateNotified"] = self.settings["updateNotified"]
         nxt.setdefault("display", {})["collapsed"] = self.settings["display"].get("collapsed", {})
         self.settings = merge(default_settings(), nxt)
-        self.settings["display"]["position"] = "bottom"
+        self.settings["display"]["position"] = "card"
+        self.settings["display"].pop("mobile", None)
         self._save()
         self.updater.schedule()
         self._broadcast_config()
@@ -302,6 +306,7 @@ class TickerEngine:
             "active": self.active,
             "paused": bool(s.get("paused")),
             "hidden": bool(s.get("hidden")),
+            "needsDashboard": s.get("dashboard", "") == "",
             "display": s["display"],
             "translation": {"target": s["translation"]["target"], "showOriginalOnHover": s["translation"]["showOriginalOnHover"]},
             "alerts": {"highlight": a["highlight"], "glowPasses": a["glowPasses"]},
@@ -765,8 +770,41 @@ class TickerEngine:
         self._broadcast_config()
         self._send_news()
 
+    # ── The Breaking News dashboard (made by the first administrator's browser) ──
+    def dashboard_config(self) -> dict:
+        latest = ("{% set a = states.sensor.hatickersec_latest_alert %}"
+                  "{% if a and a.state not in ['unknown', 'unavailable'] %}**{{ a.attributes.agency }}** · {{ a.attributes.why }}\n\n{{ a.state }}"
+                  "{% else %}No alerts yet. Breaking news, your keywords and your watchlist show up here.{% endif %}")
+        return {"views": [{"title": "Breaking News", "path": "news", "icon": "mdi:newspaper-variant-multiple", "type": "sections", "max_columns": 3,
+                           "sections": [
+                               {"type": "grid", "column_span": 2, "cards": [
+                                   {"type": "heading", "heading": "Breaking News", "icon": "mdi:newspaper-variant-multiple"},
+                                   {"type": "custom:hatickersec-card", "grid_options": {"columns": "full"}}]},
+                               {"type": "grid", "cards": [
+                                   {"type": "heading", "heading": "Latest alert", "icon": "mdi:bell-alert"},
+                                   {"type": "markdown", "content": latest},
+                                   {"type": "tile", "entity": "switch.hatickersec", "name": "HATickerSec"},
+                                   {"type": "tile", "entity": "sensor.hatickersec_headlines", "name": "Headlines"},
+                                   {"type": "tile", "entity": "button.hatickersec_refresh_now", "name": "Refresh now"}]}]}]}
+
+    @callback
+    def dashboard_claim(self) -> dict:
+        """One screen makes the dashboard; the others wait."""
+        if self.settings.get("dashboard", "") != "":
+            return {"claimed": False}
+        self.settings["dashboard"] = "claimed"
+        self._save()
+        return {"claimed": True, "config": self.dashboard_config()}
+
+    @callback
+    def dashboard_done(self, ok: bool, url_path: str) -> None:
+        # Not made (an error): try again the next time an administrator opens Home Assistant.
+        self.settings["dashboard"] = url_path if ok else ""
+        self._save()
+        self._broadcast_config()
+
     def status_info(self) -> dict:
-        return {"hidden": bool(self.settings.get("hidden")), "memoryMB": 0}
+        return {"hidden": False, "memoryMB": 0}   # nothing is laid over Home Assistant since 1.1.2
 
     # ── Lifecycle ──────────────────────────────────────────────────
     async def async_start(self, *_: Any) -> None:

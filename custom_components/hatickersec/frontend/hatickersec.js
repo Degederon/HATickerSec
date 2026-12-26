@@ -7,7 +7,7 @@
 if (window.__hatickersecLoaded) return;
 window.__hatickersecLoaded = true;
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const PANEL_PATH = '/hatickersec';
 
 // ── This device ─────────────────────────────────────────────────────
@@ -507,7 +507,28 @@ function frame(now) {
 requestAnimationFrame(frame);
 // Bars waiting for NEW headlines check again every 30 seconds.
 setInterval(() => { for (const v of views) v.recheck(); }, 30000);
-window.addEventListener('resize', () => { for (const v of views) v.relayout(); dock.place(); });
+window.addEventListener('resize', () => { for (const v of views) v.relayout(); cards.forEach(c => c.applySize()); dock.place(); });
+
+// Phones and tablets (iPhone, iPad — also when it asks for desktop sites — Android, and the
+// Home Assistant phone apps) get their own, smaller share of the screen for the tickers.
+function isMobileDevice() {
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod|Android|Mobile|Tablet|Silk|Kindle/i.test(ua)) return true;
+  if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;   // iPadOS "desktop" Safari
+  if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+  return coarse && Math.min(screen.width, screen.height) <= 1100;
+}
+const MOBILE = isMobileDevice();
+
+// How tall a HATickerSec card may be: a share of the screen (phones and tablets have their own), or
+// the card's own "Maximum height". More tickers than fit scroll inside the card.
+function cardCap(cardMax) {
+  if (cardMax) return cardMax;
+  const d = (client.cfg && client.cfg.display) || {};
+  const pct = MOBILE ? (d.maxHeightPctMobile || 10) : (d.maxHeightPct || 50);
+  return Math.max(d.barHeight || 38, Math.round(window.innerHeight * pct / 100));
+}
 
 // ── Connection to Home Assistant (one subscription for the whole page) ──
 const client = {
@@ -542,7 +563,8 @@ const client = {
     switch (m.kind) {
       case 'config':
         this.cfg = m.config;
-        cards.forEach(c => c.refreshState());
+        cards.forEach(c => { c.refreshState(); c.applySize(); });
+        dashboardSetup();
         for (const v of views) { v.applyConfig(this.cfg); if (this.news && !v.off) v.applyNews(this.news); }
         dock.update();
         break;
@@ -591,6 +613,8 @@ class HATickerSecDock extends HTMLElement {
 const dock = {
   elm: null,
   visible() {
+    // Since 1.1.2 the tickers show only on dashboards (in HATickerSec cards), never laid over Home Assistant.
+    return false;
     const c = client.cfg;
     if (!c || client.failed || !c.active || c.hidden || !deviceGet().dock) return false;
     // Not on the login page or the kiosk-less "print" views.
@@ -770,9 +794,8 @@ class HATickerSecCard extends HTMLElement {
     this.card.classList.toggle('framed', !!c.title);
     this.titleEl.textContent = c.title || '';
     this.titleEl.style.display = c.title ? '' : 'none';
-    const mh = Number(c.max_height) || 0;
-    this.view.root.classList.toggle('scroll', !!mh);
-    this.view.root.style.maxHeight = mh ? `${mh}px` : '';
+    this.view.root.classList.add('scroll');
+    this.view.root.style.maxHeight = `${cardCap(Number(c.max_height) || 0)}px`;
   }
 
   refreshState() {
@@ -805,7 +828,7 @@ class HATickerSecCardEditor extends HTMLElement {
     if (!this._hass || !this.config) return;
     if (!this.form) {
       this.form = document.createElement('ha-form');
-      this.form.computeLabel = s => ({ title: 'Title (optional)', max_height: 'Maximum height in pixels (0 = show every bar)', include: 'Only show these (leave empty for all)' })[s.name] || s.name;
+      this.form.computeLabel = s => ({ title: 'Title (optional)', max_height: 'Maximum height in pixels (0 = the share of the screen set in HATickerSec → Display)', include: 'Only show these (leave empty for all)' })[s.name] || s.name;
       this.form.addEventListener('value-changed', e => {
         const v = { ...e.detail.value };
         Object.keys(v).forEach(k => { if (v[k] === '' || v[k] === 0 || (Array.isArray(v[k]) && !v[k].length)) delete v[k]; });
@@ -849,6 +872,36 @@ ensureDefined();
 
 // Docked tickers and pop-ups don't live in a card, so find Home Assistant's own hass.
 // (Started last, once everything above exists.)
+// ── The Breaking News dashboard ─────────────────────────────────────
+// Made once, the first time an administrator opens Home Assistant after setup (or after updating
+// from a version that laid the tickers over every screen), with Home Assistant's own dashboard
+// commands. Deleting it later is fine: it isn't made again.
+const DASH_PATH = 'breaking-news';
+let dashBusy = false;
+async function dashboardSetup() {
+  const c = client.cfg;
+  if (dashBusy || !c || !c.needsDashboard || !client.isAdmin()) return;
+  dashBusy = true;
+  const ws = msg => client.hass.callWS(msg);
+  let ok = false, path = DASH_PATH;
+  try {
+    const claim = await ws({ type: 'hatickersec/dashboard/claim' });
+    if (!claim || !claim.claimed) return;   // another screen is making it
+    const list = await ws({ type: 'lovelace/dashboards/list' });
+    const taken = new Set((list || []).map(d => d.url_path));
+    if (taken.has(DASH_PATH)) { ok = true; return; }   // already there (made by hand, or earlier)
+    await ws({ type: 'lovelace/dashboards/create', url_path: DASH_PATH, title: 'Breaking News', icon: 'mdi:newspaper-variant-multiple',
+               show_in_sidebar: true, require_admin: false, mode: 'storage' });
+    await ws({ type: 'lovelace/config/save', url_path: DASH_PATH, config: claim.config });
+    ok = true;
+  } catch (err) {
+    console.warn('HATickerSec: couldn\'t make the Breaking News dashboard', err);
+  } finally {
+    try { await ws({ type: 'hatickersec/dashboard/done', ok, url_path: path }); } catch {}
+    dashBusy = false;
+  }
+}
+
 function findHass() {
   const ha = document.querySelector('home-assistant');
   if (ha && ha.hass) client.setHass(ha.hass);

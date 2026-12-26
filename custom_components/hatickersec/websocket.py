@@ -25,7 +25,8 @@ def _engine(hass: HomeAssistant, connection, msg) -> Any:
 def async_register_commands(hass: HomeAssistant) -> None:
     for cmd in (ws_subscribe, ws_category, ws_set_flag, ws_set_active, ws_refresh, ws_settings_get, ws_settings_save,
                 ws_feed_test, ws_translate_test, ws_demo, ws_alert_test, ws_update_state, ws_update_check, ws_update_install,
-                ws_update_versions, ws_update_whats_new, ws_update_install_version, ws_update_resume, ws_status_info, ws_status_action):
+                ws_update_versions, ws_update_whats_new, ws_update_install_version, ws_update_resume, ws_status_info, ws_status_action,
+                ws_dashboard_claim, ws_dashboard_done):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -233,4 +234,24 @@ def ws_status_action(hass, connection, msg) -> None:
         engine.set_flag("hidden", not engine.settings.get("hidden"))
     elif msg["what"] == "rebuild":
         engine.rebuild_screens()
+    connection.send_result(msg["id"], True)
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/dashboard/claim"})
+@callback
+def ws_dashboard_claim(hass, connection, msg) -> None:
+    """An administrator's browser offers to make the Breaking News dashboard."""
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], engine.dashboard_claim())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/dashboard/done", vol.Required("ok"): bool, vol.Required("url_path"): str})
+@callback
+def ws_dashboard_done(hass, connection, msg) -> None:
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    engine.dashboard_done(msg["ok"], msg["url_path"])
     connection.send_result(msg["id"], True)
