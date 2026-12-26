@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [1.1.1] - 2026-12-26
 
+### Added
+
+- **I use Home Assistant on phones or tablets**, a switch on the setup screen and under **Display**. On, which is the default for new installs, the tickers use up to 10% of the screen. Off, up to 50%. The slider can still be moved afterwards. If you already have HATickerSec, your current size stays as it is.
+
 ### Fixed
 
 - **Pages missing from Home Assistant's left menu on phones and tablets.** The room for the tickers was taken off the menu twice, so with several tickers the list of pages shrank to almost nothing. It is now taken off once.

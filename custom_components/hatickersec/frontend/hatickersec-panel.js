@@ -519,6 +519,9 @@ const BODY = `
           <p>Changes show on the tickers right away — and in the preview below.</p>
         </header>
         <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.1" title="Ticker preview"></iframe></div>
+        <div class="glass card toggles">
+          <label class="tgl"><input type="checkbox" id="mobile"><i></i><span><b>I use Home Assistant on phones or tablets</b> — on sets “Tickers may use up to” to 10%, so there is room for Home Assistant's menu. Off sets it to 50%. This is for every screen, and you can still move the slider yourself.</span></label>
+        </div>
         <div class="glass card grid2">
           <div class="field range"><div class="flabel">Tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height. The tickers dock at the bottom of every screen; more tickers than fit get a scrollbar.</div></div>
           <div class="field range"><div class="flabel">Bar height <b id="barHeightV"></b></div><input id="barHeight" type="range" min="24" max="80" step="1"></div>
@@ -1904,6 +1907,13 @@ function dimForWindowMode() {
 function initDisplay() {
 
   ['barHeight', 'fontSize', 'speed', 'opacity', 'gap', 'newMinutes', 'maxHeightPct'].forEach(id => bindRange(id, 'display'));
+  // On or off sets the slider; the slider can still be moved afterwards.
+  bindCheck('mobile', () => S.display.mobile, v => {
+    S.display.mobile = v;
+    S.display.maxHeightPct = v ? 10 : 50;
+    $('#maxHeightPct').value = S.display.maxHeightPct;
+    $('#maxHeightPctV').textContent = fmt.maxHeightPct(S.display.maxHeightPct);
+  });
   dimForWindowMode();
   ['refreshMinutes', 'maxPerAgency', 'maxAgeHours'].forEach(id => bindRange(id, 'updates'));
   ['onlyNew', 'showLabel', 'showTime', 'pauseOnHover', 'clickThrough'].forEach(id =>

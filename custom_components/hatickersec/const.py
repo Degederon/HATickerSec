@@ -34,7 +34,8 @@ DEFAULTS: dict = {
     "intl": {"worldBreaking": False},
     "display": {
         "position": "bottom",   # always bottom: docked along the bottom of every Home Assistant page
-        "maxHeightPct": 50,     # docked tickers use at most this much of the screen height, then scroll
+        "mobile": True,         # "I use Home Assistant on phones or tablets": turning it on or off sets maxHeightPct
+        "maxHeightPct": 10,     # docked tickers use at most this much of the screen height, then scroll
         "barHeight": 38,
         "gap": 2,
         "fontSize": 17,
@@ -92,6 +93,10 @@ DEFAULTS: dict = {
     "hidden": False,            # docked tickers hidden on every screen (cards still show)
     "updateNotified": "",       # the version the update pop-up was last shown for
 }
+
+
+# What the mobile switch sets "Tickers may use up to" to. The slider can still be moved afterwards.
+MOBILE_PCT = {True: 10, False: 50}
 
 
 def default_settings() -> dict:

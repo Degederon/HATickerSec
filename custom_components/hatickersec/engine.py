@@ -35,7 +35,7 @@ from urllib.parse import quote, urljoin, urlparse
 from . import layout, nws
 from .alerts import classify, in_quiet_hours, keyword_matchers
 from .catalogs import Catalogs
-from .const import DOMAIN, EVENT_ALERT, SIGNAL_UPDATE, VERSION, default_settings, merge
+from .const import DOMAIN, EVENT_ALERT, MOBILE_PCT, SIGNAL_UPDATE, VERSION, default_settings, merge
 from .feeds import FeedError, fetch_feed
 from .presets import INCIDENT, PRESETS
 from .starter import STARTER
@@ -117,6 +117,11 @@ class TickerEngine:
             await self._store.async_save(self.settings)
         else:
             self.settings = merge(default_settings(), saved)
+            # The mobile switch came in 1.1.1. Keep the height someone already had (50 was the default before).
+            display = saved.get("display") or {}
+            if "mobile" not in display:
+                pct = display.get("maxHeightPct", MOBILE_PCT[False])
+                self.settings["display"].update(maxHeightPct=pct, mobile=pct <= MOBILE_PCT[True])
             # Tickers always dock at the bottom; older versions also offered top and cards-only.
             if self.settings["display"].get("position") != "bottom":
                 self.settings["display"]["position"] = "bottom"
@@ -139,6 +144,8 @@ class TickerEngine:
             if c.get("category"):
                 s["display"]["collapsed"].pop(c["category"], None)
         s["display"]["position"] = "bottom"
+        mobile = (choice or {}).get("mobile", True) is not False
+        s["display"].update(mobile=mobile, maxHeightPct=MOBILE_PCT[mobile])
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: self.settings, 1)

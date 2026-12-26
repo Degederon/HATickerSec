@@ -207,7 +207,8 @@ Downloading the integration is not enough; it also has to be added.
 2. Select **+ Add integration** (bottom right).
 3. Search for **HATickerSec** and select it.
 4. **What would you like to follow?** Pick up to four categories, such as **U.S. News**, **World News**, **Cyber Breaking News** or **Weather & Disasters**. Each one comes with its trusted sources.
-5. Select **Submit**. The tickers dock at the bottom of every screen.
+5. Leave **I use Home Assistant on phones or tablets** on for smaller tickers that leave room for the menu, or turn it off if you only use a computer.
+6. Select **Submit**. The tickers dock at the bottom of every screen.
 
 To confirm it's working, open **HATickerSec** on the **Devices & services** page. You should see a device with a **HATickerSec** switch that's on, and **HATickerSec** appears in the sidebar.
 
@@ -252,9 +253,10 @@ Changes are saved and shown on every screen straight away. Open **Status** any t
 The tickers always dock at the bottom of the screen, where they never get in the way of Home Assistant's menus.
 
 1. Open **Display** in the HATickerSec panel.
-2. Set **Tickers may use up to** a share of the screen. When there are more tickers than fit, they get a scrollbar.
-3. Adjust the bar height, text size, scroll speed, background opacity and the age for the **NEW** tag.
-4. Under **This device**, switch off the docked tickers, pop-ups or chimes for just the device you're on, such as your phone.
+2. Turn **I use Home Assistant on phones or tablets** on or off. On sets **Tickers may use up to** to 10%, which leaves room for Home Assistant's menu on a small screen. Off sets it to 50%. It applies to every screen, and you can still move the slider yourself.
+3. Set **Tickers may use up to** a share of the screen. When there are more tickers than fit, they get a scrollbar.
+4. Adjust the bar height, text size, scroll speed, background opacity and the age for the **NEW** tag.
+5. Under **This device**, switch off the docked tickers, pop-ups or chimes for just the device you're on, such as your phone.
 
 ### What happens automatically
 

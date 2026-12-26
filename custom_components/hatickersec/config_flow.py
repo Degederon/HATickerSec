@@ -7,6 +7,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -35,7 +36,7 @@ class HATickerSecConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["categories"] = "too_many"
             else:
                 return self.async_create_entry(
-                    title=NAME, data={"welcome": {"categories": cats}})
+                    title=NAME, data={"welcome": {"categories": cats, "mobile": user_input.get("mobile", True)}})
 
         names = {p["id"]: p["name"] for p in PRESETS}
         options = [
@@ -45,6 +46,7 @@ class HATickerSecConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema({
             vol.Required("categories", default=(user_input or {}).get("categories", ["us", "world"])):
                 SelectSelector(SelectSelectorConfig(options=options, multiple=True, mode=SelectSelectorMode.LIST)),
+            vol.Required("mobile", default=(user_input or {}).get("mobile", True)): BooleanSelector(),
         })
         return self.async_show_form(
             step_id="user", data_schema=schema, errors=errors,
