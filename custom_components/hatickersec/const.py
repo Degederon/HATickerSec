@@ -5,7 +5,7 @@ import copy
 
 DOMAIN = "hatickersec"
 NAME = "HATickerSec"
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 
 SIGNAL_UPDATE = f"{DOMAIN}_update"
 EVENT_ALERT = f"{DOMAIN}_alert"
@@ -91,6 +91,7 @@ DEFAULTS: dict = {
     "active": True,             # master switch: False = no tickers, fetching or alerts
     "paused": False,            # scrolling paused on every screen
     "hidden": False,            # not used since 1.1.2 (it hid the tickers laid over every screen)
+    "dashboardRev": 2,          # the layout HATickerSec last put on it (2 = tickers only, since 1.1.3)
     "dashboard": "",            # the Breaking News dashboard: "" = still to make, "claimed" = being made, else its address
     "updateNotified": "",       # the version the update pop-up was last shown for
 }

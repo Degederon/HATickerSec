@@ -36,7 +36,7 @@ A **Breaking News** dashboard appears in the sidebar with the tickers on it. Not
 
 ### The Breaking News dashboard
 
-HATickerSec makes the **Breaking News** dashboard for you the first time an administrator opens Home Assistant after setup (or after updating from an older version). It has the tickers, the latest alert, the on/off switch, the headline count and **Refresh now**. It's made once: you can edit it, rename it or delete it, and HATickerSec won't put it back.
+HATickerSec makes the **Breaking News** dashboard for you the first time an administrator opens Home Assistant after setup (or after updating from an older version). It has only the tickers, every one of them, across the whole screen. It's made once: you can edit it, rename it or delete it, and HATickerSec won't put it back.
 
 To add the tickers to another dashboard too, select the **pencil**, then **+ Add card**, and search for **HATickerSec**.
 
@@ -47,7 +47,7 @@ A two-view version for a wall tablet is also included, [`dashboards/breaking-new
 1. **Pick your sources.** Open **HATickerSec** in the sidebar. Under **News agencies**, tap any source to add it, drag to change the order, and give each bar its own name and colour.
 2. **Add your keywords.** Under **Alerts**, type the words that matter to you, one per line, such as `Oak Creek`, `Steelers` or `hurrican*`.
 3. **Choose how alerts reach you (optional).** Pick the glass pop-up, a Home Assistant notification, or both, and turn on a chime.
-4. **Size the tickers (optional).** Under **Display**, set the bar height, text size and scroll speed. Phones and tablets are found automatically and use up to 10% of the screen; computers use up to 50%.
+4. **Size the tickers (optional).** Under **Display**, set the bar height, text size and scroll speed. The **Breaking News** dashboard shows every ticker. On other dashboards, a HATickerSec card uses up to 10% of the screen on phones and tablets (found automatically) and up to 50% on computers.
 5. **Per device (optional).** Still under **Display**, **This device** switches pop-ups or chimes off for just the screen you're on.
 
 Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
@@ -81,7 +81,7 @@ Need more detail? See the full [step-by-step setup](#step-by-step-setup) below.
 |---|---|
 | **Glass ticker bars** | One smooth, seamless bar per source, with its name, a **NEW** tag and the age of every headline. Click a headline to open the story; hover to pause it. |
 | **Its own dashboard** | Setup makes a **Breaking News** dashboard with the tickers on it. Nothing is laid over the rest of Home Assistant, so the tickers never cover a button or menu. |
-| **Sized for phones and tablets** | iPhones, iPads, Android and the Home Assistant app are found automatically. There the tickers use up to 10% of the screen (adjustable) and scroll inside the card; computers use up to 50%. |
+| **Sized for phones and tablets** | The Breaking News dashboard shows every ticker. On your other dashboards, iPhones, iPads, Android and the Home Assistant app are found automatically, and a HATickerSec card uses up to 10% of the screen there (adjustable) and scrolls inside; computers use up to 50%. |
 | **A card for any dashboard** | Add the tickers to a dashboard, with a title, a maximum height, or just the sources and categories you pick. |
 | **248 sources built in** | U.S., U.K., Europe, Asia and Africa, Cybersecurity, Government Cyber Alerts (CISA, CISA KEV, FBI and IC3, NCSC, Canada, Australia), Threat Intelligence, Data Breaches, Vendor Security Advisories, Service Outages, Power and Telecom news, Recalls and Safety, Technology, Science and Space, Health, Business, Sports, Weather and Disasters, and Gaming. |
 | **Consolidated tickers** | **Cyber Breaking News**, **Breaking Across the U.S.**, **Service Outages**, **Vendor Security Advisories**, **Power Related News**, **Internet & Telecom News** and **Recalls & Safety** each watch many sources in one bar, newest first. |
@@ -129,7 +129,7 @@ All pictures are from HATickerSec running in Home Assistant, with example headli
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/panel-updates.png" alt="Updates: one-click updates, what's new, and going back to an earlier version." width="100%"><br><sub>Updates: one-click updates, what's new, and going back to an earlier version.</sub></td>
-<td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/phone.png" alt="On a phone: the tickers use 10% of the screen and scroll inside the card." width="46%"><br><sub>On a phone: the tickers use 10% of the screen and scroll inside the card.</sub></td>
+<td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/Degederon/HATickerSec/main/docs/images/phone.png" alt="On a phone: the Breaking News dashboard with every ticker." width="46%"><br><sub>On a phone: the Breaking News dashboard with every ticker.</sub></td>
 </tr>
 </table>
 
@@ -248,8 +248,8 @@ Changes are saved and shown on every screen straight away. Open **Status** any t
 The tickers show only on dashboards: the **Breaking News** dashboard and any HATickerSec card you add. HATickerSec tells phones and tablets (iPhone, iPad, Android and the Home Assistant app) from computers by itself.
 
 1. Open **Display** in the HATickerSec panel.
-2. Set **On phones and tablets, tickers may use up to** a share of the screen. The default is 10%. When there are more tickers than fit, they scroll inside the card.
-3. Set **On computers, tickers may use up to**. The default is 50%.
+2. The **Breaking News** dashboard always shows every ticker. The two sliders below are for HATickerSec cards you add to other dashboards.
+3. Set **On phones and tablets, tickers may use up to** (default 10%) and **On computers, tickers may use up to** (default 50%). When there are more tickers than fit, they scroll inside the card.
 4. Adjust the bar height, text size, scroll speed, background opacity and the age for the **NEW** tag.
 5. Under **This device**, switch off pop-ups or chimes for just the device you're on, such as your phone.
 
@@ -276,7 +276,7 @@ include:
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `title` | string | — | Title shown above the bars. Leave empty to hide it. |
-| `max_height` | number | 10% of the screen on phones and tablets, 50% on computers | Maximum height in pixels. More bars than fit scroll inside the card. |
+| `max_height` | number | Every bar on the Breaking News dashboard; elsewhere 10% of the screen on phones and tablets, 50% on computers | Maximum height in pixels. More bars than fit scroll inside the card. |
 | `include` | list | Every source | Only show these sources (by id) or categories (by name), for example `Cybersecurity` or `npr`. |
 
 Everything else (bar height, text size, speed, colours, labels) is set once in the HATickerSec panel and applies to every card.

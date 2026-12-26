@@ -128,6 +128,10 @@ class TickerEngine:
             d.pop("mobile", None)
             # 1.1.2: the tickers show only on dashboards, never laid over Home Assistant.
             d["position"] = "card"
+            # 1.1.3: the Breaking News dashboard shows only the tickers. A dashboard made by 1.1.2 is
+            # swapped for the new layout once, by an administrator's browser, if nobody has edited it.
+            if "dashboardRev" not in saved:
+                self.settings["dashboardRev"] = 1 if saved.get("dashboard", "") not in ("", "claimed") else 2
             if saved != self.settings:
                 await self._store.async_save(self.settings)
         self._seen = dict.fromkeys(await self._seen_store.async_load() or [])
@@ -245,6 +249,7 @@ class TickerEngine:
         nxt["paused"] = self.settings["paused"]
         nxt["hidden"] = self.settings["hidden"]
         nxt["dashboard"] = self.settings.get("dashboard", "")
+        nxt["dashboardRev"] = self.settings.get("dashboardRev", 2)
         nxt["updateNotified"] = self.settings["updateNotified"]
         nxt.setdefault("display", {})["collapsed"] = self.settings["display"].get("collapsed", {})
         self.settings = merge(default_settings(), nxt)
@@ -307,6 +312,8 @@ class TickerEngine:
             "paused": bool(s.get("paused")),
             "hidden": bool(s.get("hidden")),
             "needsDashboard": s.get("dashboard", "") == "",
+            "dashboardPath": s.get("dashboard", "") if s.get("dashboard", "") not in ("", "claimed") else "",
+            "needsDashboardUpdate": s.get("dashboard", "") not in ("", "claimed") and s.get("dashboardRev", 2) < 2,
             "display": s["display"],
             "translation": {"target": s["translation"]["target"], "showOriginalOnHover": s["translation"]["showOriginalOnHover"]},
             "alerts": {"highlight": a["highlight"], "glowPasses": a["glowPasses"]},
@@ -772,6 +779,13 @@ class TickerEngine:
 
     # ── The Breaking News dashboard (made by the first administrator's browser) ──
     def dashboard_config(self) -> dict:
+        """Only the tickers, across the whole width (the toolbar already says Breaking News)."""
+        return {"views": [{"title": "Breaking News", "path": "news", "icon": "mdi:newspaper-variant-multiple", "type": "panel",
+                           "cards": [{"type": "custom:hatickersec-card"}]}]}
+
+    @staticmethod
+    def _dashboard_config_v1() -> dict:
+        """The layout 1.1.2 made, to tell an untouched dashboard from an edited one."""
         latest = ("{% set a = states.sensor.hatickersec_latest_alert %}"
                   "{% if a and a.state not in ['unknown', 'unavailable'] %}**{{ a.attributes.agency }}** · {{ a.attributes.why }}\n\n{{ a.state }}"
                   "{% else %}No alerts yet. Breaking news, your keywords and your watchlist show up here.{% endif %}")
@@ -795,6 +809,17 @@ class TickerEngine:
         self.settings["dashboard"] = "claimed"
         self._save()
         return {"claimed": True, "config": self.dashboard_config()}
+
+    @callback
+    def dashboard_upgrade_claim(self) -> dict:
+        """One screen updates a 1.1.2 dashboard to the tickers-only layout; asked once."""
+        if self.settings.get("dashboardRev", 2) >= 2 or self.settings.get("dashboard", "") in ("", "claimed"):
+            return {"claimed": False}
+        self.settings["dashboardRev"] = 2
+        self._save()
+        self._broadcast_config()
+        return {"claimed": True, "url_path": self.settings["dashboard"],
+                "old": self._dashboard_config_v1(), "config": self.dashboard_config()}
 
     @callback
     def dashboard_done(self, ok: bool, url_path: str) -> None:

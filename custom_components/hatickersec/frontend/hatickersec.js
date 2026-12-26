@@ -7,7 +7,7 @@
 if (window.__hatickersecLoaded) return;
 window.__hatickersecLoaded = true;
 
-const VERSION = '1.1.2';
+const VERSION = '1.1.3';
 const PANEL_PATH = '/hatickersec';
 
 // ── This device ─────────────────────────────────────────────────────
@@ -523,8 +523,15 @@ const MOBILE = isMobileDevice();
 
 // How tall a HATickerSec card may be: a share of the screen (phones and tablets have their own), or
 // the card's own "Maximum height". More tickers than fit scroll inside the card.
+// The Breaking News dashboard is all tickers, so it shows every bar; elsewhere the card keeps to its share.
+function onNewsDashboard() {
+  const p = (client.cfg && client.cfg.dashboardPath) || '';
+  return !!p && (location.pathname === `/${p}` || location.pathname.startsWith(`/${p}/`));
+}
+
 function cardCap(cardMax) {
   if (cardMax) return cardMax;
+  if (onNewsDashboard()) return 0;   // no limit
   const d = (client.cfg && client.cfg.display) || {};
   const pct = MOBILE ? (d.maxHeightPctMobile || 10) : (d.maxHeightPct || 50);
   return Math.max(d.barHeight || 38, Math.round(window.innerHeight * pct / 100));
@@ -795,7 +802,8 @@ class HATickerSecCard extends HTMLElement {
     this.titleEl.textContent = c.title || '';
     this.titleEl.style.display = c.title ? '' : 'none';
     this.view.root.classList.add('scroll');
-    this.view.root.style.maxHeight = `${cardCap(Number(c.max_height) || 0)}px`;
+    const cap = cardCap(Number(c.max_height) || 0);
+    this.view.root.style.maxHeight = cap ? `${cap}px` : 'none';
   }
 
   refreshState() {
@@ -878,8 +886,26 @@ ensureDefined();
 // commands. Deleting it later is fine: it isn't made again.
 const DASH_PATH = 'breaking-news';
 let dashBusy = false;
+// Same content, whatever the key order.
+const canon = v => Array.isArray(v) ? `[${v.map(canon).join(',')}]`
+  : v && typeof v === 'object' ? `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}` : JSON.stringify(v);
+
+// 1.1.3: the dashboard 1.1.2 made becomes tickers only, unless it has been edited since.
+async function dashboardUpgrade() {
+  const ws = msg => client.hass.callWS(msg);
+  try {
+    const up = await ws({ type: 'hatickersec/dashboard/upgrade' });
+    if (!up || !up.claimed) return;
+    const now = await ws({ type: 'lovelace/config', url_path: up.url_path });
+    if (canon(now) === canon(up.old)) await ws({ type: 'lovelace/config/save', url_path: up.url_path, config: up.config });
+  } catch (err) {
+    console.warn('HATickerSec: couldn\'t update the Breaking News dashboard', err);
+  }
+}
+
 async function dashboardSetup() {
   const c = client.cfg;
+  if (!dashBusy && c && c.needsDashboardUpdate && client.isAdmin()) { dashBusy = true; await dashboardUpgrade(); dashBusy = false; }
   if (dashBusy || !c || !c.needsDashboard || !client.isAdmin()) return;
   dashBusy = true;
   const ws = msg => client.hass.callWS(msg);
@@ -908,7 +934,7 @@ function findHass() {
 }
 setInterval(() => { ensureDefined(); findHass(); dock.place(); }, 2000);   // also re-applies the room for the tickers after Home Assistant redraws
 findHass();
-window.addEventListener('location-changed', () => setTimeout(ensureDefined));
+window.addEventListener('location-changed', () => setTimeout(() => { ensureDefined(); cards.forEach(c => c.applySize()); }));
 [50, 250, 1000].forEach(ms => setTimeout(ensureDefined, ms));
 
 console.info(`%c HATickerSec %c ${VERSION} `, 'background:#e8192c;color:#fff;font-weight:700;border-radius:3px 0 0 3px', 'background:#14204d;color:#fff;border-radius:0 3px 3px 0');

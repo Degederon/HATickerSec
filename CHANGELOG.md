@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.3] - 2026-12-26
+
+### Changed
+
+- **The Breaking News dashboard shows only the tickers**, across the whole screen. The latest alert, the switch and the buttons are gone from it. A Breaking News dashboard made by 1.1.2 is updated by itself, unless you've edited it.
+- **Every ticker shows on the Breaking News dashboard**, on phones and iPads too. The 10% (phones and tablets) and 50% (computers) limits now apply only to HATickerSec cards on your other dashboards.
+
 ## [1.1.2] - 2026-12-26
 
 ### Changed

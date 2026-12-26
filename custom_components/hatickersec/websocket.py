@@ -26,7 +26,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     for cmd in (ws_subscribe, ws_category, ws_set_flag, ws_set_active, ws_refresh, ws_settings_get, ws_settings_save,
                 ws_feed_test, ws_translate_test, ws_demo, ws_alert_test, ws_update_state, ws_update_check, ws_update_install,
                 ws_update_versions, ws_update_whats_new, ws_update_install_version, ws_update_resume, ws_status_info, ws_status_action,
-                ws_dashboard_claim, ws_dashboard_done):
+                ws_dashboard_claim, ws_dashboard_done, ws_dashboard_upgrade):
         websocket_api.async_register_command(hass, cmd)
 
 
@@ -245,6 +245,16 @@ def ws_dashboard_claim(hass, connection, msg) -> None:
     if (engine := _engine(hass, connection, msg)) is None:
         return
     connection.send_result(msg["id"], engine.dashboard_claim())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "hatickersec/dashboard/upgrade"})
+@callback
+def ws_dashboard_upgrade(hass, connection, msg) -> None:
+    """An administrator's browser offers to update the dashboard 1.1.2 made."""
+    if (engine := _engine(hass, connection, msg)) is None:
+        return
+    connection.send_result(msg["id"], engine.dashboard_upgrade_claim())
 
 
 @websocket_api.require_admin

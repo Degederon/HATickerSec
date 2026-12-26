@@ -519,10 +519,10 @@ const BODY = `
           <h1>Display</h1>
           <p>Changes show on the tickers right away — and in the preview below.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.2" title="Ticker preview"></iframe></div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.3" title="Ticker preview"></iframe></div>
         <div class="glass card grid2">
-          <div class="field range"><div class="flabel">On phones and tablets, tickers may use up to <b id="maxHeightPctMobileV"></b></div><input id="maxHeightPctMobile" type="range" min="5" max="100" step="5"><div class="muted small">of the screen height. HATickerSec tells phones and tablets (iPhone, iPad, Android, the Home Assistant app) from computers by itself. More tickers than fit scroll inside the card.</div></div>
-          <div class="field range"><div class="flabel">On computers, tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height. The tickers show on the Breaking News dashboard and in any HATickerSec card; a card's own “Maximum height” wins.</div></div>
+          <div class="field range"><div class="flabel">On phones and tablets, tickers may use up to <b id="maxHeightPctMobileV"></b></div><input id="maxHeightPctMobile" type="range" min="5" max="100" step="5"><div class="muted small">of the screen height, for HATickerSec cards on your other dashboards. HATickerSec tells phones and tablets (iPhone, iPad, Android, the Home Assistant app) from computers by itself. More tickers than fit scroll inside the card. The Breaking News dashboard always shows every ticker.</div></div>
+          <div class="field range"><div class="flabel">On computers, tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height, for HATickerSec cards on your other dashboards. The Breaking News dashboard always shows every ticker, and a card's own “Maximum height” wins.</div></div>
           <div class="field range"><div class="flabel">Bar height <b id="barHeightV"></b></div><input id="barHeight" type="range" min="24" max="80" step="1"></div>
           <div class="field range"><div class="flabel">Text size <b id="fontSizeV"></b></div><input id="fontSize" type="range" min="11" max="40" step="1"></div>
           <div class="field range"><div class="flabel">Scroll speed <b id="speedV"></b></div><input id="speed" type="range" min="20" max="300" step="5"></div>
@@ -556,7 +556,7 @@ const BODY = `
           <h1>Alerts</h1>
           <p>Make the headlines that matter to you stand out — and let you know even when the tickers are hidden.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.2" title="Alert preview"></iframe></div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.3" title="Alert preview"></iframe></div>
 
         <div class="glass card">
           <div class="card-head"><h2>Preview</h2><span class="pill">See what each part looks like</span></div>
