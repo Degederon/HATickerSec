@@ -518,7 +518,7 @@ const BODY = `
           <h1>Display</h1>
           <p>Changes show on the tickers right away — and in the preview below.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.0" title="Ticker preview"></iframe></div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">sample headlines</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.1" title="Ticker preview"></iframe></div>
         <div class="glass card grid2">
           <div class="field range"><div class="flabel">Tickers may use up to <b id="maxHeightPctV"></b></div><input id="maxHeightPct" type="range" min="10" max="100" step="5"><div class="muted small">of the screen height. The tickers dock at the bottom of every screen; more tickers than fit get a scrollbar.</div></div>
           <div class="field range"><div class="flabel">Bar height <b id="barHeightV"></b></div><input id="barHeight" type="range" min="24" max="80" step="1"></div>
@@ -554,7 +554,7 @@ const BODY = `
           <h1>Alerts</h1>
           <p>Make the headlines that matter to you stand out — and let you know even when the tickers are hidden.</p>
         </header>
-        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.0" title="Alert preview"></iframe></div>
+        <div class="glass card preview-card"><div class="card-head"><h2>Preview</h2><span class="pill">breaking (red) and keyword (gold) glow</span></div><iframe class="preview" src="/hatickersec_static/preview.html?v=1.1.1" title="Alert preview"></iframe></div>
 
         <div class="glass card">
           <div class="card-head"><h2>Preview</h2><span class="pill">See what each part looks like</span></div>

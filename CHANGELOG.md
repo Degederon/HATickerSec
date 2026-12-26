@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.1.1] - 2026-12-26
+
+### Fixed
+
+- **Pages missing from Home Assistant's left menu on phones and tablets.** The room for the tickers was taken off the menu twice, so with several tickers the list of pages shrank to almost nothing. It is now taken off once.
+
 ## [1.1.0] - 2026-12-11
 
 Everything new in the TickerSec PC app up to version 2.8.10, in Home Assistant.

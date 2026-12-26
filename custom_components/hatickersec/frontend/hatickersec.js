@@ -7,7 +7,7 @@
 if (window.__hatickersecLoaded) return;
 window.__hatickersecLoaded = true;
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const PANEL_PATH = '/hatickersec';
 
 // ── This device ─────────────────────────────────────────────────────
@@ -615,8 +615,8 @@ const dock = {
   },
   // Like a docked taskbar: Home Assistant makes room so the tickers never cover
   // its toolbars, sidebar or buttons. Uses Home Assistant's own safe-area hook (the one its
-  // phone apps use for the status and navigation bars). The sidebar only honors the top
-  // inset, so it gets a small fix of its own when the tickers sit at the bottom.
+  // phone apps use for the status and navigation bars). Older versions of Home Assistant don't
+  // apply the bottom one to the sidebar, so there it gets a small fix of its own.
   reserve(h, pos) {
     const root = document.documentElement.style;
     for (const side of ['top', 'bottom']) {
@@ -632,6 +632,9 @@ const dock = {
     const sb = main?.shadowRoot?.querySelector('ha-sidebar');
     if (!sb || !sb.shadowRoot) return;
     let st = sb.shadowRoot.getElementById('hatickersec-fix');
+    // A sidebar that already leaves this room must not lose it twice: with several tickers
+    // nothing would be left for the pages in it.
+    if (h && parseFloat(getComputedStyle(sb).paddingBottom) >= h - 1) h = 0;
     if (!h) { if (st) { st.remove(); sb.style.removeProperty('height'); } return; }
     if (!st) { st = document.createElement('style'); st.id = 'hatickersec-fix'; sb.shadowRoot.appendChild(st); }
     sb.style.height = `calc(100% - ${h}px)`;
